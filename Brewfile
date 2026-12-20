@@ -46,12 +46,13 @@ unless headless
   cask "wouterdebie/tap/davit", trusted: true
 end
 
-# --- AI tools and remote terminal: personal machines ---
+# --- Personal machines ---
 if ["compooter", "minion"].include?(profile)
   cask "chatgpt"
   cask "claude"
   cask "claude-code"
   cask "codex"
+  cask "orbstack" # Docker, includes the docker and docker compose commands
   cask "rex-app"
 end
 
@@ -61,7 +62,6 @@ if profile == "compooter"
   cask "iina"
   cask "lightcraft"
   cask "opera"
-  cask "orbstack"
   cask "whatsapp"
 end
 
@@ -72,6 +72,8 @@ end
 
 if profile == "minion"
   brew "nut" # UPS client; its config has a password and is not in this repo
+  brew "restic" # Immich backups
+  brew "rsync" # newer than the one in macOS
   cask "steam"
   cask "t3-code-cli"
 end
