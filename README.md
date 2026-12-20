@@ -17,26 +17,23 @@ The script will:
 - clone this repo
 - rename the machine to `<Name>` (it asks if you leave that out)
 - run `brew bundle` and then the playbook
-- pause for 1Password, then run the post-install step (see below)
+- pause for 1Password, then run the post-install step (skipped if 1Password isn't installed)
 
 ### Post-install
 
 > [!NOTE]
 > **Post-install** never runs on its own, not even after `git pull`. This is so that 1Password won't keep asking for Touch ID.
 
-Some things need secrets from 1Password, like the SSH host configs. Near the end, the installation process stops and asks you to:
+SSH host configs need secrets from 1Password. When the script pauses:
 
 1. sign in to 1Password
-2. in `Settings → Developer` turn on:
+2. in 1Password `Settings → Developer` turn on:
    - "Use the SSH Agent"
    - "Integrate with 1Password CLI"
-3. in macOS `System Settings → Privacy & Security → Files & Folders`, turn on "Data shared by 1Password" for every terminal you use, then quit and reopen them (macOS 27 and later)
-   - without this `op` says "No accounts configured for use with 1Password CLI"
-4. return to the terminal and press Enter (if you had to reopen it, run the post-install command below instead)
+3. in macOS `System Settings → Privacy & Security → Files & Folders` turn on "Data shared by 1Password" for your terminal
+4. press Enter
 
-Machines without 1Password skip this.
-
-If you skip it (`s`), run it later:
+macOS may want to restart the terminal after step 3. In that case, or if you skipped the step (`s`), run it by hand:
 
 ```fish
 ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
@@ -44,18 +41,17 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 
 #### Post-post-install
 
-- **Log out and back in**: this will apply rest of the changes
-- **Tailscale**: sign in, and enable "CLI Integration"
-  - Settings → CLI Integration → "Add Now"
-- **System Preferences**:
-  - allow "Accessibility" for installed apps
-  - update "Battery" charge limit
+- log out and back in to apply the rest of the settings
+- sign in to Tailscale, and add the CLI from `Settings → CLI Integration`
+- allow "Accessibility" for the apps that ask for it
+- on a MacBook, set the battery charge limit
 
 ## Day to day
 
 - **Local changes**: everything is symlinked, so changes are reflected instantly
 - **Remote changes**: a git hook re-runs the playbook automatically after `git pull`
-- **New packages**: add to the right section in `Brewfile` (every machine / machines with a screen / one machine), followed by `brew bundle`.
+- **New packages**: add to the right section in `Brewfile`, followed by `brew bundle`
+- **Removed packages**: `brew bundle` doesn't uninstall, so run `brew uninstall` on each machine
 
 To run the playbook by hand (add `--ask-become-pass` if it needs sudo):
 
@@ -66,44 +62,46 @@ ansible-playbook ansible/site.yml --limit (hostname -s)
 ## Additions
 
 **New machines**
-Every machine needs three things, all named after `hostname -s`:
+
+Add these, all named after `hostname -s` (case-sensitive):
 
 - an entry in `ansible/inventory.yml`
 - `ansible/host_vars/<Name>.yml`
 - `tools/fish/config/machines/<Name>.fish`
 
-`profile` in `host_vars` and `MACHINE_PROFILE` in the fish file must match. The profile also picks the `Brewfile` sections and the git identity, `tools/git/config/profiles/<profile>.profile`.
-
-**`Minion` (headless Mac mini)**
-- no 1Password: the post-install step is skipped, and git uses GitHub over HTTPS instead of SSH
-- gets only the command line tools, AI tools, Ardia, Ghostty, Rex, Tailscale and NUT
-- not in this repo: sleep and login settings, and the NUT client (`/opt/homebrew/etc/nut/upsmon.conf` and its LaunchDaemon)
+Both files set the same profile, which picks the `Brewfile` sections and the git identity (`tools/git/config/profiles/<profile>.profile`).
 
 **New tools**
+
 - make a `tools/<tool>/` folder with a `config/` folder, a `<tool>.fish`, or both
 - the `.fish` file also has to be added to the list in `config.fish`
 
 **Launch agents**
+
 - put the plist in `macos/LaunchAgents/` and add its name to `launch_agents`, either in `ansible/group_vars/macs.yml` (every machine) or in a machine's `host_vars`
 
 **SSH hosts**
+
 - add `home/.ssh/config.d/<host>.tpl`, with secrets as 1Password references like `{{ op://Keys/<item-id>/<field> }}`
-- run the post-install step (see Installation → Post-install)
+- run the post-install step
 
 **macOS settings**
+
 - add a line to `macos_defaults` in `ansible/group_vars/macs.yml`
 
 **Themes and colors**
-- for shell, see `tools/fish/config/machines/<Name>.fish`
-- additionally, see README files for following tools:
+
+- for the shell, see `tools/fish/config/machines/<Name>.fish`
+- additionally, see README files for the following tools:
   - `tools/eza/config/themes/catppuccin/`
   - `tools/lazygit/config/themes/catppuccin/`
 
 ## Gotchas
 
+- `git pull` also resets macOS settings to what's in `macos_defaults`, and empties the Dock. Change settings in the repo, not only in System Settings
 - Taking a launch agent off `launch_agents` doesn't remove it automatically!
   - unload with `launchctl bootout gui/(id -u)/<label>` and delete its link from `~/Library/LaunchAgents`
-- Ghostty reads settings only on launch. If you don't see changes, reload (`Cmd+Shift+,`)
+- Ghostty doesn't pick up config changes by itself, reload with `Cmd+Shift+,`
 - The menu bar settings are undocumented numbers, so a macOS update might break them
 - `com.tailscale.up` exists because the Tailscale app [doesn't reconnect after login - tailscale#21092](https://github.com/tailscale/tailscale/issues/21092). Remove when fixed.
 
