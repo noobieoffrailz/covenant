@@ -48,6 +48,7 @@
     type: "{{ item.type }}"
     value: "{{ item.value }}"
     host: "{{ item.host | default(omit) }}"
+    check_type: false # a fresh macOS may store the same setting as another type, just overwrite it
   loop: "{{ macos_defaults }}"
   loop_control:
     label: "{{ item.domain }} {{ item.key }}"
