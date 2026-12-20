@@ -72,4 +72,6 @@ end
 
 if profile == "minion"
   brew "nut" # UPS client; its config has a password and is not in this repo
+  cask "steam"
+  cask "t3-code-cli"
 end
