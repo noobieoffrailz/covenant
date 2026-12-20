@@ -50,8 +50,7 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 
 - **Local changes**: everything is symlinked, so changes are reflected instantly
 - **Remote changes**: a git hook re-runs the playbook automatically after `git pull`
-- **New packages**: add to the right section in `Brewfile`, followed by `brew bundle`
-- **Removed packages**: `brew bundle` doesn't uninstall, so run `brew uninstall` on each machine
+- **Packages**: edit `Brewfile` and run `bx`. It shows what's missing or extra on this machine and asks before installing or removing anything. Other machines ask the same after `git pull`
 
 To run the playbook by hand (add `--ask-become-pass` if it needs sudo):
 
