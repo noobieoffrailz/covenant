@@ -3,9 +3,6 @@
 
 <img width="1456" height="816" alt="511664216-88a435cb-2ddf-4709-bb99-d6a41871a2a9" src="https://github.com/user-attachments/assets/82264ecb-fe08-4f15-b0b1-1599b2d5a020" />
 
-## Prerequisites
-Sign in to Apple Account first! `mas` needs it for the App Store
-
 ## Installation
 
 > [!TIP]
@@ -33,7 +30,11 @@ Some things need secrets from 1Password, like the SSH host configs. Near the end
 2. in `Settings → Developer` turn on:
    - "Use the SSH Agent"
    - "Integrate with 1Password CLI"
-3. return to the terminal and press Enter
+3. in macOS `System Settings → Privacy & Security → Files & Folders`, turn on "Data shared by 1Password" for every terminal you use, then quit and reopen them (macOS 27 and later)
+   - without this `op` says "No accounts configured for use with 1Password CLI"
+4. return to the terminal and press Enter (if you had to reopen it, run the post-install command below instead)
+
+Machines without 1Password skip this.
 
 If you skip it (`s`), run it later:
 
@@ -54,7 +55,7 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 
 - **Local changes**: everything is symlinked, so changes are reflected instantly
 - **Remote changes**: a git hook re-runs the playbook automatically after `git pull`
-- **New packages**: add to `Brewfile`, followed by `brew bundle`.
+- **New packages**: add to the right section in `Brewfile` (every machine / machines with a screen / one machine), followed by `brew bundle`.
 
 To run the playbook by hand (add `--ask-become-pass` if it needs sudo):
 
@@ -71,7 +72,12 @@ Every machine needs three things, all named after `hostname -s`:
 - `ansible/host_vars/<Name>.yml`
 - `tools/fish/config/machines/<Name>.fish`
 
-For additional git identities, add `tools/git/config/profiles/<profile>.profile`.
+`profile` in `host_vars` and `MACHINE_PROFILE` in the fish file must match. The profile also picks the `Brewfile` sections and the git identity, `tools/git/config/profiles/<profile>.profile`.
+
+**`Minion` (headless Mac mini)**
+- no 1Password: the post-install step is skipped, and git uses GitHub over HTTPS instead of SSH
+- gets only the command line tools, AI tools, Ardia, Ghostty, Rex, Tailscale and NUT
+- not in this repo: sleep and login settings, and the NUT client (`/opt/homebrew/etc/nut/upsmon.conf` and its LaunchDaemon)
 
 **New tools**
 - make a `tools/<tool>/` folder with a `config/` folder, a `<tool>.fish`, or both

@@ -3,7 +3,6 @@
 #
 #   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/noobieoffrailz/covenant/main/bootstrap.sh)" -- <MachineName>
 #
-# Before running: sign in to your Apple Account (also signs in to the App Store).
 # Safe to run again; every step skips what is already done.
 set -euo pipefail
 
@@ -36,14 +35,14 @@ while [ -z "$NAME" ] || [ ! -f "ansible/host_vars/$NAME.yml" ]; do
     echo "Known machines: $known"
     read -r -p "Machine name: " NAME
 done
-if [ "$(scutil --get LocalHostName 2>/dev/null)" != "$NAME" ]; then
-    echo "Renaming this Mac to $NAME (sudo)"
-    for key in ComputerName LocalHostName HostName; do
+for key in ComputerName LocalHostName HostName; do
+    if [ "$(scutil --get "$key" 2>/dev/null)" != "$NAME" ]; then
+        echo "Setting $key to $NAME (sudo)"
         sudo scutil --set "$key" "$NAME"
-    done
-fi
+    fi
+done
 
-# 4. Packages (run here, not in Ansible: casks and App Store may ask for input)
+# 4. Packages (run here, not in Ansible: casks may ask for input)
 step "Brewfile"
 PROFILE=$(sed -n 's/^profile: *//p' "ansible/host_vars/$NAME.yml")
 if ! HOMEBREW_PROFILE="$PROFILE" brew bundle --file=Brewfile; then
@@ -54,14 +53,16 @@ fi
 step "Ansible (asks for your password once, for sudo)"
 ansible-playbook ansible/site.yml --limit "$NAME" --ask-become-pass
 
-# 6. Steps that need 1Password
-step "1Password"
-echo "Sign in to 1Password, then enable Settings → Developer → \"Integrate with 1Password CLI\"."
-read -r -p "Press Enter to continue, or s to skip: " answer
-if [ "$answer" = "s" ]; then
-    echo "Skipped. Run later: ansible-playbook ansible/site.yml --limit $NAME --tags post-install"
-else
-    ansible-playbook ansible/site.yml --limit "$NAME" --tags post-install
+# 6. Steps that need 1Password (skipped on machines that don't have it)
+if [ -d "/Applications/1Password.app" ]; then
+    step "1Password"
+    echo "Sign in to 1Password, then enable Settings → Developer → \"Integrate with 1Password CLI\"."
+    read -r -p "Press Enter to continue, or s to skip: " answer
+    if [ "$answer" = "s" ]; then
+        echo "Skipped. Run later: ansible-playbook ansible/site.yml --limit $NAME --tags post-install"
+    else
+        ansible-playbook ansible/site.yml --limit "$NAME" --tags post-install
+    fi
 fi
 
 step "Done. Log out and back in, then follow the checklist in README.md"

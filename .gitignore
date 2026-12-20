@@ -1,5 +1,6 @@
 # misc
 .DS_Store
+*.bak
 
 # auto-generated
 /tools/eza/config/theme.yml
@@ -13,15 +14,3 @@
 
 # lazygit
 /tools/lazygit/config/state.yml
-
-# herdr
-/tools/herdr/config/*
-!/tools/herdr/config/config.template.toml
-
-# zed
-/tools/zed/config/*
-!/tools/zed/config/settings.json
-!/tools/zed/config/keymap.json
-!/tools/zed/config/tasks.json
-!/tools/zed/config/themes/
-!/tools/zed/config/snippets/

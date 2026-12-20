@@ -1,59 +1,75 @@
-# taps
-tap "jandedobbeleer/oh-my-posh"
-tap "nikitabobko/tap"
-tap "wouterdebie/tap"
+# Profile comes from ansible/host_vars/<Name>.yml (same value as MACHINE_PROFILE in fish)
+profile = ENV["HOMEBREW_PROFILE"]
+headless = profile == "minion"
 
-# formulae
+# --- Every machine ---
+tap "ardia-browser/tap"
+tap "jandedobbeleer/oh-my-posh"
+
 brew "ansible"
 brew "bat"
 brew "eza"
 brew "fish"
 brew "git-delta"
-brew "herdr", restart_service: :changed
 brew "jandedobbeleer/oh-my-posh/oh-my-posh", trusted: true
 brew "lazygit"
-brew "mas"
 brew "mise"
 brew "neovim"
 brew "tree"
 brew "zoxide"
 
-# casks
-cask "1password"
-cask "1password-cli"
-cask "affinity"
-cask "bruno"
-cask "chatgpt"
-cask "claude"
-cask "figma"
+cask "ardia-browser/tap/ardia", trusted: true
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
-cask "github-copilot-app"
-cask "google-chrome"
-cask "hyperkey"
-cask "leader-key"
-cask "linearmouse"
-cask "nikitabobko/tap/aerospace", trusted: true
-cask "philips-hue-sync"
-cask "spotify"
+cask "grok-build-app"
 cask "t3-code"
-cask "tableplus"
 cask "tailscale-app"
-cask "wouterdebie/tap/davit", trusted: true
-cask "zed"
 
-# Mac App Store (requires signing in to the App Store first)
-mas "1Password for Safari", id: 1569813296
-mas "AdGuard for Safari", id: 1440147259
-mas "Noir", id: 1592917505
+# --- Machines with a screen ---
+unless headless
+  tap "nikitabobko/tap"
+  tap "wouterdebie/tap"
 
-if ENV["HOMEBREW_PROFILE"] == "compooter"
+  cask "1password"
+  cask "1password-cli"
+  cask "affinity"
+  cask "bruno"
+  cask "figma"
+  cask "helium-browser"
+  cask "hyperkey"
+  cask "leader-key"
+  cask "linearmouse"
+  cask "nikitabobko/tap/aerospace", trusted: true
+  cask "philips-hue-sync"
+  cask "spotify"
+  cask "tableplus"
+  cask "wouterdebie/tap/davit", trusted: true
+end
+
+# --- AI tools and remote terminal: personal machines ---
+if ["compooter", "minion"].include?(profile)
+  cask "chatgpt"
+  cask "claude"
+  cask "claude-code"
+  cask "codex"
+  cask "rex-app"
+end
+
+# --- One machine only ---
+if profile == "compooter"
   cask "discord"
+  cask "iina"
+  cask "lightcraft"
   cask "opera"
+  cask "orbstack"
   cask "whatsapp"
 end
 
-if ENV["HOMEBREW_PROFILE"] == "upbook"
+if profile == "upbook"
   brew "glab"
   cask "slack"
+end
+
+if profile == "minion"
+  brew "nut" # UPS client; its config has a password and is not in this repo
 end

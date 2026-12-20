@@ -1,7 +1,0 @@
-onboarding = false
-
-[theme.custom]
-accent = "{{ACCENT}}"
-
-[keys]
-prefix = "ctrl+a"

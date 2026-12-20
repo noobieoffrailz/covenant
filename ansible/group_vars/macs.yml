@@ -9,8 +9,12 @@ macos_directories:
   - Pictures/Wallpapers
 
 # `defaults write` settings. `restart` = app to restart when the value changes.
-# Trackpad/mouse/Spaces settings take effect after logging out and back in.
+# Appearance/trackpad/mouse/Spaces settings take effect after logging out and back in.
 macos_defaults:
+  # --- Appearance ---
+  - { domain: NSGlobalDomain, key: AppleInterfaceStyle, type: string, value: Dark }
+  - { domain: NSGlobalDomain, key: NSGlassTintAmount, type: float, value: 0.5 }
+
   # --- Trackpad ---
   - { domain: com.apple.AppleMultitouchTrackpad, key: Clicking, type: bool, value: true }
   - { domain: com.apple.driver.AppleBluetoothMultitouch.trackpad, key: Clicking, type: bool, value: true }
@@ -34,7 +38,9 @@ macos_defaults:
   - { domain: com.apple.dock, key: magnification, type: bool, value: true, restart: Dock }
   - { domain: com.apple.dock, key: tilesize, type: float, value: 42.0, restart: Dock }
   - { domain: com.apple.dock, key: largesize, type: float, value: 52.0, restart: Dock }
-  - { domain: com.apple.spaces, key: spans-displays, type: bool, value: true }  # "Displays have separate Spaces": off
+  - { domain: com.apple.dock, key: wvous-br-corner, type: int, value: 1, restart: Dock }  # bottom right hot corner: none
+  - { domain: com.apple.dock, key: wvous-br-modifier, type: int, value: 0, restart: Dock }
+  - { domain: com.apple.spaces, key: spans-displays, type: bool, value: false }  # "Displays have separate Spaces": on
 
   # --- Desktop & windows ---
   - { domain: com.apple.WindowManager, key: EnableStandardClickToShowDesktop, type: bool, value: false }
@@ -44,6 +50,7 @@ macos_defaults:
   - { domain: com.apple.finder, key: AppleShowAllFiles, type: bool, value: true, restart: Finder }
   - { domain: NSGlobalDomain, key: AppleShowAllExtensions, type: bool, value: true, restart: Finder }
   - { domain: com.apple.finder, key: FXPreferredViewStyle, type: string, value: clmv, restart: Finder }
+  - { domain: com.apple.finder, key: FXPreferredGroupBy, type: string, value: Kind, restart: Finder }
   - { domain: com.apple.finder, key: ShowPathbar, type: bool, value: true, restart: Finder }
   - { domain: com.apple.finder, key: ShowStatusBar, type: bool, value: true, restart: Finder }
   - { domain: com.apple.finder, key: _FXEnableColumnAutoSizing, type: bool, value: true, restart: Finder }
@@ -57,6 +64,8 @@ macos_defaults:
 
   # --- Screenshots ---
   - { domain: com.apple.screencapture, key: location, type: string, value: "{{ home_dir }}/Pictures/Screenshots", restart: SystemUIServer }
+  - { domain: com.apple.screencapture, key: location-screenshot, type: string, value: "~/Pictures/Screenshots", restart: SystemUIServer }
+  - { domain: com.apple.screencapture, key: location-screenrecording, type: string, value: "~/Pictures/Screenshots", restart: SystemUIServer }
 
   # --- Menu bar (values copied from Compooter; undocumented codes, 8 = hidden) ---
   - { domain: com.apple.Siri, key: StatusMenuVisible, type: bool, value: false, restart: SystemUIServer }
@@ -67,6 +76,7 @@ macos_defaults:
   - { domain: com.apple.controlcenter, key: Siri, type: int, value: 8, host: currentHost, restart: ControlCenter }
   - { domain: com.apple.controlcenter, key: Sound, type: int, value: 16, host: currentHost, restart: ControlCenter }
   - { domain: com.apple.controlcenter, key: Spotlight, type: int, value: 8, host: currentHost, restart: ControlCenter }
+  - { domain: com.apple.Spotlight, key: MenuItemHidden, type: int, value: 1, host: currentHost, restart: ControlCenter }
   - { domain: com.apple.controlcenter, key: Timer, type: int, value: 8, host: currentHost, restart: ControlCenter }
   - { domain: com.apple.controlcenter, key: Weather, type: int, value: 8, host: currentHost, restart: ControlCenter }
   - { domain: com.apple.controlcenter, key: "NSStatusItem VisibleCC Battery", type: bool, value: true, restart: ControlCenter }

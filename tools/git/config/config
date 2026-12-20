@@ -33,9 +33,6 @@
     autoSetupRemote = true
     default = current
 
-[url "git@github.com:"]
-    insteadOf = https://github.com/
-
 [include]
 	path = ~/.config/git/profiles/machine.profile
 

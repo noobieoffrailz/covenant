@@ -19,19 +19,25 @@
           "label" : "Affinity",
           "type" : "application",
           "value" : "/Applications/Affinity.app"
+        },
+        {
+          "key" : "r",
+          "label" : "Ardia",
+          "type" : "application",
+          "value" : "/Applications/Ardia.app"
         }
       ],
       "key" : "a",
-      "label" : "Affinity, Ableton Live",
+      "label" : "Affinity, Ardia",
       "type" : "group"
     },
     {
       "actions" : [
         {
           "key" : "a",
-          "label" : "Calendar",
+          "label" : "Claude",
           "type" : "application",
-          "value" : "/System/Applications/Calendar.app"
+          "value" : "/Applications/Claude.app"
         },
         {
           "key" : "c",
@@ -44,22 +50,10 @@
           "label" : "ChatGPT",
           "type" : "application",
           "value" : "/Applications/ChatGPT.app"
-        },
-        {
-          "key" : "h",
-          "label" : "Chrome",
-          "type" : "application",
-          "value" : "/Applications/Google Chrome.app"
-        },
-        {
-          "key" : "l",
-          "label" : "Claude",
-          "type" : "application",
-          "value" : "/Applications/Claude.app"
         }
       ],
       "key" : "c",
-      "label" : "Calendar, Calculator, ChatGPT, Chrome, Claude",
+      "label" : "Claude, Calculator, ChatGPT",
       "type" : "group"
     },
     {
@@ -97,12 +91,6 @@
     {
       "actions" : [
         {
-          "key" : "c",
-          "label" : "Github Copilot",
-          "type" : "application",
-          "value" : "/Applications/GitHub Copilot.app"
-        },
-        {
           "key" : "h",
           "label" : "Ghostty",
           "type" : "application",
@@ -110,11 +98,30 @@
         }
       ],
       "key" : "g",
-      "label" : "Github Copilot, Ghostty",
+      "label" : "Ghostty",
       "type" : "group"
     },
     {
       "actions" : [
+        {
+          "key" : "e",
+          "label" : "Helium",
+          "type" : "application",
+          "value" : "/Applications/Helium.app"
+        }
+      ],
+      "key" : "h",
+      "label" : "Helium",
+      "type" : "group"
+    },
+    {
+      "actions" : [
+        {
+          "key" : "i",
+          "label" : "Lightroom",
+          "type" : "application",
+          "value" : "/Applications/Adobe Lightroom CC/Adobe Lightroom.app"
+        },
         {
           "key" : "p",
           "label" : "Logic Pro",
@@ -129,7 +136,7 @@
         }
       ],
       "key" : "l",
-      "label" : "Logic Pro, Luna",
+      "label" : "Lightroom, Logic Pro, Luna",
       "type" : "group"
     },
     {
@@ -165,20 +172,20 @@
           "label" : "RapidRAW",
           "type" : "application",
           "value" : "/Applications/RapidRAW.app"
+        },
+        {
+          "key" : "x",
+          "label" : "Rex",
+          "type" : "application",
+          "value" : "/Applications/Rex.app"
         }
       ],
       "key" : "r",
-      "label" : "RapidRAW",
+      "label" : "RapidRAW, Rex",
       "type" : "group"
     },
     {
       "actions" : [
-        {
-          "key" : "a",
-          "label" : "Safari",
-          "type" : "application",
-          "value" : "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app"
-        },
         {
           "key" : "l",
           "label" : "Slack",
@@ -193,7 +200,7 @@
         }
       ],
       "key" : "s",
-      "label" : "Slack, Slack, Spotify",
+      "label" : "Slack, Spotify",
       "type" : "group"
     },
     {
@@ -202,7 +209,7 @@
           "key" : "3",
           "label" : "T3 Code",
           "type" : "application",
-          "value" : "/Applications/T3 Code (Alpha).app"
+          "value" : "/Applications/T3 Code (Beta).app"
         },
         {
           "key" : "a",
@@ -232,19 +239,6 @@
       ],
       "key" : "w",
       "label" : "WhatsApp",
-      "type" : "group"
-    },
-    {
-      "actions" : [
-        {
-          "key" : "e",
-          "label" : "Zed",
-          "type" : "application",
-          "value" : "/Applications/Zed.app"
-        }
-      ],
-      "key" : "z",
-      "label" : "Zed",
       "type" : "group"
     }
   ],
