@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+# Nightly backup to the Hetzner Storage Box: Immich (photos + database dump) and
+# Jellyfin's own data (users, watch history, library settings), as separate snapshots
 export PATH="$HOME/.orbstack/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
 DATA="/Volumes/Immich"
@@ -23,6 +25,26 @@ mv "$DUMP.tmp" "$DUMP"
   --exclude "$DATA/.Spotlight-V100" \
   --exclude "$DATA/.fseventsd" \
   --exclude "$DATA/.Trashes"
+
+# Jellyfinin omat tiedot omana snapshotinaan (tagi jellyfin). Videot ovat /Volumes/Mediassa,
+# eivät tässä. Tietokannasta otetaan ensin eheä kopio db-backup-kansioon, koska Jellyfin on käynnissä.
+# Palautus: sulje Jellyfin, poista data/jellyfin.db-wal ja -shm, ja kopioi db-backup/jellyfin.db data-kansioon.
+JF="$HOME/Library/Application Support/jellyfin"
+if [ -d "$JF" ]; then
+  mkdir -p "$JF/db-backup"
+  rm -f "$JF/db-backup/jellyfin.db.tmp"
+  /usr/bin/sqlite3 -bail -cmd ".timeout 30000" "$JF/data/jellyfin.db" ".backup '$JF/db-backup/jellyfin.db.tmp'"
+  mv "$JF/db-backup/jellyfin.db.tmp" "$JF/db-backup/jellyfin.db"
+
+  "${RESTIC[@]}" backup "$JF" \
+    --host Minion \
+    --tag jellyfin \
+    --exclude "$JF/data/jellyfin.db*" \
+    --exclude "$JF/cache" \
+    --exclude "$JF/transcodes" \
+    --exclude "$JF/data/transcodes" \
+    --exclude "$JF/log"
+fi
 
 # Vanhat snapshotit: 7 päivittäistä, 4 viikoittaista, 12 kuukausittaista.
 "${RESTIC[@]}" forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12
