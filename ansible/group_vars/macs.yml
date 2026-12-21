@@ -5,6 +5,10 @@ launch_agents:
 # LaunchAgents that run on a schedule: linked and loaded, but never started by the playbook
 scheduled_agents: []
 
+# Need sudo, so only applied when the playbook is run by hand (see the system role)
+pmset_settings: {}
+nut_client: false
+
 # Directories created in $HOME
 macos_directories:
   - Development

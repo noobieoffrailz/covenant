@@ -48,15 +48,33 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 
 ### Minion
 
-Minion has no 1Password, so these are done by hand, in this order. The secrets are in 1Password on the MacBook.
+Minion has no 1Password, so these are done by hand. The secrets are in 1Password on the MacBook.
+
+#### Basics
+
+1. **Automatic login** as `minion`: `System Settings → Users & Groups → Automatically log in as`
+   - check: `defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser` → `minion`
+2. **FileVault off**, needed for automatic login: `System Settings → Privacy & Security → FileVault`
+   - check: `fdesetup status` → `FileVault is Off.`
+3. **Remote Login**: `System Settings → General → Sharing → Remote Login`
+   - check: `sudo systemsetup -getremotelogin` → `Remote Login: On`
+4. **Screen Sharing**: `System Settings → General → Sharing → Screen Sharing`
+   - check: `sudo launchctl print system/com.apple.screensharing | grep -m1 state` → `running`
+5. **Router** (`http://192.168.1.1 → Local Network → Static leases`): Minion → `192.168.1.233`. Take the MAC address from the router's Devices list, because `ifconfig` can show `02:00:00:00:00:00`
+6. **UPS**: the playbook installs the NUT client, but not its password. Replace `{{ UPSMON_PASSWORD }}` in `/opt/homebrew/etc/nut/upsmon.conf` (`sudo vim`) with the password of the `minion` user in Pie's `/etc/nut/upsd.users` (or 1Password), then:
+   ```fish
+   sudo launchctl kickstart -k system/org.networkupstools.upsmon
+   ```
+   - check: `ps aux | grep [u]psmon` → two processes, `root` and `nobody`
+   - don't use `brew services start nut`, it starts a second, useless `upsmon`
+7. **Power test**, not done yet: shut Minion down, unplug it for 10 s and plug it back in. If it doesn't start by itself, set `autorestart: 1` in `ansible/host_vars/Minion.yml` and run the playbook with `--ask-become-pass`
+
+#### Docker, Immich and backups
 
 1. **OrbStack**: open it once, choose Docker, turn on "Start at login" and set the memory limit to 8 GB. Allow it to open when macOS says it was downloaded from the internet
-2. **Drives**, only when they're new: `diskutil eraseDisk APFS <Name> GPT diskN`, then `sudo mdutil -i off /Volumes/<Name>`
-   - `Immich` (WD 2 TB): Immich's photos
-   - `Media` (WD 5 TB): Jellyfin's media
+2. **Immich drive** (WD 2 TB), only when it's new: `diskutil eraseDisk APFS Immich GPT diskN`, then `sudo mdutil -i off /Volumes/Immich`
 3. **Privacy & Security**:
    - `Files & Folders → OrbStack → Removable Volumes`. Without it Immich hangs at startup with no error
-   - `Files & Folders → Jellyfin → Removable Volumes`, so Jellyfin can read `/Volumes/Media`
    - `Full Disk Access` for `/bin/bash` (all of it, not single folders), so the backup can read the drive. The first scheduled run also asks on Minion's screen
 4. **SSH keys**, without a passphrase:
    ```fish
@@ -73,16 +91,32 @@ Minion has no 1Password, so these are done by hand, in this order. The secrets a
 6. **`.env` files**: make `~/Stacks/immich/.env` and `~/Stacks/arcane/.env` from the `.env.example` next to them, with values from 1Password
 7. **Arcane**: `cd ~/Stacks/arcane; and docker compose up -d`
    - first password: `docker cp arcane:/app/data/initial-admin-password - | tar -xO`, user `arcane`. Change it right away
-   - `Settings → Images → Registries`: `ghcr.io`, user `noobieoffrailz`, a GitHub classic token with only `read:packages` (in 1Password)
+   - `Images → Registries → Add Registry`: type "Generic (Docker / OCI)", URL `ghcr.io`, user `noobieoffrailz`, and as the token a GitHub **classic** personal access token with only `read:packages` and no expiry. Fine-grained tokens don't work with ghcr.io. The token is in Arcane's 1Password item. Without it Arcane's image update check hits ghcr.io's limit (`toomanyrequests`)
 8. **HTTPS for Arcane** (the iOS app needs it): `/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg 3552`. Needs "HTTPS Certificates" on in Tailscale's DNS settings
 9. **Immich**: `cd ~/Stacks/immich; and docker compose up -d`, or restore it from the backup
-10. **Jellyfin** (`http://minion:8096`): open it once and allow it to open when macOS says it was downloaded from the internet. Then turn on starting at login, from Jellyfin's menu bar icon or `System Settings → General → Login Items`. The media is in `/Volumes/Media`
-11. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
+10. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
     ```fish
     launchctl kickstart gui/(id -u)/local.minion.immich-backup
     launchctl print gui/(id -u)/local.minion.immich-backup | grep "last exit"
     ```
-12. **Router** (`http://192.168.1.1 → Local Network → Static leases`): Minion → `192.168.1.233`. Take the MAC address from the router's Devices list, because `ifconfig` can show `02:00:00:00:00:00`
+
+#### Jellyfin
+
+1. **Media drive** (WD 5 TB), only when it's new: `diskutil eraseDisk APFS Media GPT diskN`, then `sudo mdutil -i off /Volumes/Media`
+2. **First launch**: open Jellyfin once and allow it to open when macOS says it was downloaded from the internet
+3. **Start at login**: `System Settings → General → Login Items → Open at Login → Jellyfin`
+4. **Drive permission**: on the first library scan, allow access to the external drive on Minion's screen (Removable Volumes). Without it the libraries stay empty
+5. **Setup wizard** at `http://minion:8096`:
+   - admin user from 1Password
+   - libraries: **Movies** (`/Volumes/Media/Movies` and `/Volumes/Media/Documentaries`) and **Shows** (`/Volumes/Media/Series`)
+   - metadata: English, Finland
+   - "Allow remote connections" on, automatic port mapping off
+6. **Hardware transcoding**: `Dashboard → Playback → Transcoding`: Apple VideoToolbox, every hardware decoding codec on, hardware encoding on, "Allow encoding in HEVC format" on
+7. **`jelly.home`** on Pie: a Pi-hole Local DNS record `jelly.home` → `192.168.1.240`, and a Caddyfile block with `reverse_proxy 192.168.1.233:8096`
+8. **Apple TV**: Infuse → Add Media Server → Jellyfin, address `192.168.1.233`, port `8096`. The IP, not `jelly.home`, so watching doesn't depend on Pie
+9. **Naming**, no brackets in folder names:
+   - movies: `Movies/Name (Year)/Name (Year).ext`, subtitles `Name (Year).en.srt`
+   - shows: `Series/Show (Year)/Season NN/Show SxxEyy.ext`, specials in `Specials/`
 
 ## Day to day
 
@@ -141,6 +175,7 @@ Both files set the same profile, which picks the `Brewfile` sections and the git
 
 ## Gotchas
 
+- Steps that need sudo (fish as the login shell, Minion's power settings and UPS client) don't run after `git pull`. Run the playbook by hand with `--ask-become-pass`
 - `git pull` also resets macOS settings to what's in `macos_defaults`, and empties the Dock. Change settings in the repo, not only in System Settings
 - Taking a launch agent off `launch_agents` doesn't remove it automatically!
   - unload with `launchctl bootout gui/(id -u)/<label>` and delete its link from `~/Library/LaunchAgents`

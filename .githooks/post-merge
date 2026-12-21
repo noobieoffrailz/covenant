@@ -1,6 +1,6 @@
 #!/bin/sh
 # After `git pull`: sync packages if the Brewfile changed, then re-apply links
-# and settings (skips the sudo-requiring shell step)
+# and settings (skips the steps that need sudo)
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
 # $1 = checkout when called from post-checkout, where ORIG_HEAD can be anything
@@ -14,4 +14,4 @@ if [ "$1" != "checkout" ] && ! git diff --quiet ORIG_HEAD HEAD -- Brewfile; then
 fi
 
 command -v ansible-playbook >/dev/null 2>&1 || exit 0
-ansible-playbook ansible/site.yml --limit "$(hostname -s)" --skip-tags shell
+ansible-playbook ansible/site.yml --limit "$(hostname -s)" --skip-tags sudo

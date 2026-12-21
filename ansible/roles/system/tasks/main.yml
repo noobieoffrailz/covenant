@@ -1,0 +1,54 @@
+# Settings that need sudo. Not run after `git pull`; run by hand with
+#   ansible-playbook ansible/site.yml --limit (hostname -s) --ask-become-pass
+
+# --- Power (pmset), see `pmset_settings` in host_vars ---
+- name: Read power settings
+  ansible.builtin.command: pmset -g
+  register: pmset_current
+  changed_when: false
+  when: pmset_settings | length > 0
+
+- name: Apply power settings
+  ansible.builtin.command: pmset -a {{ item.key }} {{ item.value }}
+  become: true
+  loop: "{{ pmset_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} {{ item.value }}"
+  vars:
+    current: "{{ pmset_current.stdout | regex_findall('^\\s*' ~ item.key ~ '\\s+(\\S+)', multiline=True) }}"
+  when: (current | first | default('')) != (item.value | string)
+
+# --- UPS client (NUT upsmon), connects to the NUT server on Pie ---
+- name: Install upsmon.conf (only when missing, the password is added by hand)
+  ansible.builtin.copy:
+    src: "{{ repo_dir }}/macos/nut/upsmon.conf"
+    dest: /opt/homebrew/etc/nut/upsmon.conf
+    force: false
+    owner: root
+    group: wheel
+    mode: "0640"
+  become: true
+  when: nut_client
+
+- name: Install the upsmon LaunchDaemon
+  ansible.builtin.copy:
+    src: "{{ repo_dir }}/macos/LaunchDaemons/org.networkupstools.upsmon.plist"
+    dest: /Library/LaunchDaemons/org.networkupstools.upsmon.plist
+    owner: root
+    group: wheel
+    mode: "0644"
+  become: true
+  when: nut_client
+
+- name: Check the upsmon LaunchDaemon
+  ansible.builtin.command: launchctl print system/org.networkupstools.upsmon
+  become: true
+  register: upsmon_state
+  changed_when: false
+  failed_when: false
+  when: nut_client
+
+- name: Load the upsmon LaunchDaemon
+  ansible.builtin.command: launchctl bootstrap system /Library/LaunchDaemons/org.networkupstools.upsmon.plist
+  become: true
+  when: nut_client and upsmon_state.rc != 0

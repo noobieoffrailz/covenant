@@ -8,6 +8,7 @@
     - { role: dotfiles, tags: [dotfiles] }
     - { role: macos, tags: [macos] }
     - { role: mise, tags: [mise] }
-    - { role: shell, tags: [shell] }
+    - { role: shell, tags: [shell, sudo] }
+    - { role: system, tags: [system, sudo] }
     - { role: repo, tags: [repo] }
     - { role: post_install, tags: [never, post-install] }

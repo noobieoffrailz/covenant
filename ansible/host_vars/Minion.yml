@@ -10,3 +10,18 @@ scheduled_agents:
 # Created in $HOME, in addition to the folders of machines/Minion/
 machine_directories:
   - Stacks/immich/logs
+
+# Always on. autorestart 0 + autorestartatconnect 1: see README → Minion → Power test
+pmset_settings:
+  sleep: 0
+  standby: 0
+  displaysleep: 10
+  disksleep: 10
+  powernap: 1
+  womp: 1
+  tcpkeepalive: 1
+  autorestart: 0
+  autorestartatconnect: 1
+
+# UPS client for the NUT server on Pie
+nut_client: true
