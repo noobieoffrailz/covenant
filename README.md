@@ -51,9 +51,12 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 Minion has no 1Password, so these are done by hand, in this order. The secrets are in 1Password on the MacBook.
 
 1. **OrbStack**: open it once, choose Docker, turn on "Start at login" and set the memory limit to 8 GB. Allow it to open when macOS says it was downloaded from the internet
-2. **Immich drive**, only when it's new: `diskutil eraseDisk APFS Immich GPT diskN`, then `sudo mdutil -i off /Volumes/Immich`
+2. **Drives**, only when they're new: `diskutil eraseDisk APFS <Name> GPT diskN`, then `sudo mdutil -i off /Volumes/<Name>`
+   - `Immich` (WD 2 TB): Immich's photos
+   - `Media` (WD 5 TB): Jellyfin's media
 3. **Privacy & Security**:
    - `Files & Folders → OrbStack → Removable Volumes`. Without it Immich hangs at startup with no error
+   - `Files & Folders → Jellyfin → Removable Volumes`, so Jellyfin can read `/Volumes/Media`
    - `Full Disk Access` for `/bin/bash` (all of it, not single folders), so the backup can read the drive. The first scheduled run also asks on Minion's screen
 4. **SSH keys**, without a passphrase:
    ```fish
@@ -73,12 +76,13 @@ Minion has no 1Password, so these are done by hand, in this order. The secrets a
    - `Settings → Images → Registries`: `ghcr.io`, user `noobieoffrailz`, a GitHub classic token with only `read:packages` (in 1Password)
 8. **HTTPS for Arcane** (the iOS app needs it): `/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg 3552`. Needs "HTTPS Certificates" on in Tailscale's DNS settings
 9. **Immich**: `cd ~/Stacks/immich; and docker compose up -d`, or restore it from the backup
-10. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
+10. **Jellyfin** (`http://minion:8096`): open it once and allow it to open when macOS says it was downloaded from the internet. Then turn on starting at login, from Jellyfin's menu bar icon or `System Settings → General → Login Items`. The media is in `/Volumes/Media`
+11. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
     ```fish
     launchctl kickstart gui/(id -u)/local.minion.immich-backup
     launchctl print gui/(id -u)/local.minion.immich-backup | grep "last exit"
     ```
-11. **Router** (`http://192.168.1.1 → Local Network → Static leases`): Minion → `192.168.1.233`. Take the MAC address from the router's Devices list, because `ifconfig` can show `02:00:00:00:00:00`
+12. **Router** (`http://192.168.1.1 → Local Network → Static leases`): Minion → `192.168.1.233`. Take the MAC address from the router's Devices list, because `ifconfig` can show `02:00:00:00:00:00`
 
 ## Day to day
 
