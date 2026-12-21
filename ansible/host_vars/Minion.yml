@@ -2,3 +2,11 @@ profile: minion
 
 # Sleep is already disabled in System Settings, so com.awake is not needed
 launch_agents: []
+
+# Loaded but not started: they run on their own schedule
+scheduled_agents:
+  - local.minion.immich-backup
+
+# Created in $HOME, in addition to the folders of machines/Minion/
+machine_directories:
+  - Stacks/immich/logs

@@ -1,3 +1,7 @@
 repo_dir: "{{ playbook_dir | dirname }}"
 home_dir: "{{ ansible_facts['env']['HOME'] }}"
 fish_path: /opt/homebrew/bin/fish
+
+# Files only for this machine, copied into $HOME (see the dotfiles role)
+machine_dir: "{{ repo_dir }}/machines/{{ inventory_hostname }}"
+machine_directories: []

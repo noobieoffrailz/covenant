@@ -2,6 +2,9 @@
 launch_agents:
   - com.awake
 
+# LaunchAgents that run on a schedule: linked and loaded, but never started by the playbook
+scheduled_agents: []
+
 # Directories created in $HOME
 macos_directories:
   - Development

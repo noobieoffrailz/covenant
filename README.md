@@ -46,6 +46,40 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 - allow "Accessibility" for the apps that ask for it
 - on a MacBook, set the battery charge limit
 
+### Minion
+
+Minion has no 1Password, so these are done by hand, in this order. The secrets are in 1Password on the MacBook.
+
+1. **OrbStack**: open it once, choose Docker, turn on "Start at login" and set the memory limit to 8 GB. Allow it to open when macOS says it was downloaded from the internet
+2. **Immich drive**, only when it's new: `diskutil eraseDisk APFS Immich GPT diskN`, then `sudo mdutil -i off /Volumes/Immich`
+3. **Privacy & Security**:
+   - `Files & Folders → OrbStack → Removable Volumes`. Without it Immich hangs at startup with no error
+   - `Full Disk Access` for `/bin/bash` (all of it, not single folders), so the backup can read the drive. The first scheduled run also asks on Minion's screen
+4. **SSH keys**, without a passphrase:
+   ```fish
+   ssh-keygen -t ed25519 -f ~/.ssh/github -N "" -C Minion   # public key to GitHub
+   ssh-keygen -t ed25519 -f ~/.ssh/pie -N "" -C Pie
+   ssh-keygen -t ed25519 -f ~/.ssh/hetzner -N "" -C Minion
+   ```
+   Then on the MacBook (`<storage box>` is the Storage Box address, `<user>@<user>.your-storagebox.de`):
+   ```fish
+   ssh minion 'cat ~/.ssh/pie.pub' | ssh pie 'cat >> ~/.ssh/authorized_keys'
+   ssh minion 'cat ~/.ssh/hetzner.pub' | ssh pie 'sudo ssh -p 23 <storage box> install-ssh-key'
+   ```
+5. **Restic**: put the password from 1Password ("Restic – Hetzner Storage Box") in `~/.config/restic/password`, and `sftp://<storage box>:23/` in `~/.config/restic/repository`. Both with `chmod 600`
+6. **`.env` files**: make `~/Stacks/immich/.env` and `~/Stacks/arcane/.env` from the `.env.example` next to them, with values from 1Password
+7. **Arcane**: `cd ~/Stacks/arcane; and docker compose up -d`
+   - first password: `docker cp arcane:/app/data/initial-admin-password - | tar -xO`, user `arcane`. Change it right away
+   - `Settings → Images → Registries`: `ghcr.io`, user `noobieoffrailz`, a GitHub classic token with only `read:packages` (in 1Password)
+8. **HTTPS for Arcane** (the iOS app needs it): `/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg 3552`. Needs "HTTPS Certificates" on in Tailscale's DNS settings
+9. **Immich**: `cd ~/Stacks/immich; and docker compose up -d`, or restore it from the backup
+10. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
+    ```fish
+    launchctl kickstart gui/(id -u)/local.minion.immich-backup
+    launchctl print gui/(id -u)/local.minion.immich-backup | grep "last exit"
+    ```
+11. **Router** (`http://192.168.1.1 → Local Network → Static leases`): Minion → `192.168.1.233`. Take the MAC address from the router's Devices list, because `ifconfig` can show `02:00:00:00:00:00`
+
 ## Day to day
 
 - **Local changes**: everything is symlinked, so changes are reflected instantly
@@ -75,9 +109,15 @@ Both files set the same profile, which picks the `Brewfile` sections and the git
 - make a `tools/<tool>/` folder with a `config/` folder, a `<tool>.fish`, or both
 - the `.fish` file also has to be added to the list in `config.fish`
 
+**Files for one machine**
+
+- put them in `machines/<Name>/`, at the same path as in the home folder
+- they're copied, not linked, so Docker containers can read them. Edit them in the repo: the next playbook run replaces a changed copy and keeps it next to it with a timestamp
+
 **Launch agents**
 
 - put the plist in `macos/LaunchAgents/` and add its name to `launch_agents`, either in `ansible/group_vars/macs.yml` (every machine) or in a machine's `host_vars`
+- one that runs on a schedule goes to `scheduled_agents` instead. The playbook loads it but never starts it, so it doesn't run on every `git pull`
 
 **SSH hosts**
 

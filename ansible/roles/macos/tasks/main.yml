@@ -17,6 +17,30 @@
     state: started
   loop: "{{ launch_agents }}"
 
+# Scheduled LaunchAgents: loaded, never started here. Starting one would run it now
+- name: Link scheduled LaunchAgents
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/link.yml"
+  vars:
+    link_src: "{{ repo_dir }}/macos/LaunchAgents/{{ item }}.plist"
+    link_dest: "{{ home_dir }}/Library/LaunchAgents/{{ item }}.plist"
+  loop: "{{ scheduled_agents }}"
+
+- name: Check scheduled LaunchAgents
+  ansible.builtin.command: launchctl print gui/{{ ansible_facts['user_uid'] }}/{{ item }}
+  loop: "{{ scheduled_agents }}"
+  register: scheduled_state
+  changed_when: false
+  failed_when: false
+
+- name: Load scheduled LaunchAgents
+  ansible.builtin.command: >-
+    launchctl bootstrap gui/{{ ansible_facts['user_uid'] }}
+    {{ home_dir }}/Library/LaunchAgents/{{ item.item }}.plist
+  loop: "{{ scheduled_state.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.rc != 0
+
 # --- Directories ---
 - name: Create directories
   ansible.builtin.file:

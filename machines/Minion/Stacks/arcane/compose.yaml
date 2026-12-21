@@ -1,0 +1,19 @@
+services:
+  arcane:
+    image: ghcr.io/getarcaneapp/manager:latest
+    container_name: arcane
+    restart: unless-stopped
+    ports:
+      - "3552:3552"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      - /Users/minion/Stacks:/Users/minion/Stacks
+    environment:
+      - ARCANE_ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY}
+      - ARCANE_PROJECTS_DIRECTORY=/Users/minion/Stacks
+      - TZ=Europe/Helsinki
+    cgroup: host
+
+volumes:
+  arcane-data:

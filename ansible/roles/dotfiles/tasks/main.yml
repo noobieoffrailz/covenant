@@ -45,3 +45,38 @@
   loop: "{{ home_files.files }}"
   loop_control:
     label: "{{ item.path | relpath(repo_dir ~ '/home') }}"
+
+# machines/<Name>/* -> ~/* for this machine only. Copied, not linked: Docker
+# containers (Arcane) can't follow links into the repo. A file that was changed
+# outside the repo is kept next to it with a timestamp before it's replaced
+- name: Check this machine's files
+  ansible.builtin.stat:
+    path: "{{ machine_dir }}"
+  register: machine_dir_stat
+
+- name: Find this machine's files
+  ansible.builtin.find:
+    paths: "{{ machine_dir }}"
+    hidden: true
+    recurse: true
+  register: machine_files
+  when: machine_dir_stat.stat.exists
+
+- name: Create folders for this machine
+  ansible.builtin.file:
+    path: "{{ home_dir }}/{{ item }}"
+    state: directory
+  loop: >-
+    {{ ((machine_files.files | default([]) | map(attribute='path')
+        | map('relpath', machine_dir) | map('dirname') | select | list)
+        + machine_directories) | unique }}
+
+- name: Copy this machine's files
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ home_dir }}/{{ item.path | relpath(machine_dir) }}"
+    mode: preserve
+    backup: true
+  loop: "{{ machine_files.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path | relpath(machine_dir) }}"
