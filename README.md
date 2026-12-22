@@ -48,7 +48,7 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 
 ### Minion
 
-Minion has no 1Password, so these are done by hand. The secrets are in 1Password on the MacBook.
+Minion doesn't have the 1Password app, so these are done by hand. The secrets are in 1Password on the MacBook.
 
 #### Basics
 
@@ -87,12 +87,14 @@ Minion has no 1Password, so these are done by hand. The secrets are in 1Password
    ssh minion 'cat ~/.ssh/pie.pub' | ssh pie 'cat >> ~/.ssh/authorized_keys'
    ssh minion 'cat ~/.ssh/hetzner.pub' | ssh pie 'sudo ssh -p 23 <storage box> install-ssh-key'
    ```
-5. **Restic**: put the password from 1Password ("Hetzner: Restic") in `~/.config/restic/password`, and `sftp://<storage box>:23/` in `~/.config/restic/repository`. Both with `chmod 600`
-6. **`.env` files**: make `~/Stacks/immich/.env` and `~/Stacks/arcane/.env` from the `.env.example` next to them, with values from 1Password
-7. **Arcane**: `cd ~/Stacks/arcane; and docker compose up -d`
+5. **1Password token**: Minion reads its secrets from the `Fleet` vault with a service account. Put its token in `~/.config/op/fleet-token` (`chmod 600`)
+   - items, value in the `password` field, don't rename them: `Immich: Database`, `Arcane: Encryption key`, `Hetzner: Restic` (its URL is the Storage Box: `sftp://<storage box>:23/`)
+   - check: `~/Development/covenant/ansible/fleet.sh "Hetzner: Restic" > /dev/null; and echo ok`
+6. **Stacks** are always started with [varlock](https://varlock.dev), which reads `.env.schema` and gets the secrets from 1Password. There are no `.env` files. Restarting works in Arcane, but redeploying or updating a stack doesn't: it stops with `start with varlock`
+7. **Arcane**: `cd ~/Stacks/arcane; and varlock run -- docker compose up -d`
    - first password: `docker cp arcane:/app/data/initial-admin-password - | tar -xO`, user `arcane`. Change it right away
    - `Images → Registries → Add Registry`: type "Generic (Docker / OCI)", URL `ghcr.io`, user `noobieoffrailz`, and as the token a GitHub **classic** personal access token with only `read:packages` and no expiry. Fine-grained tokens don't work with ghcr.io. The token is in Arcane's 1Password item. Without it Arcane's image update check hits ghcr.io's limit (`toomanyrequests`)
-8. **Immich**: `cd ~/Stacks/immich; and docker compose up -d`, or restore it from the backup
+8. **Immich**: `cd ~/Stacks/immich; and varlock run -- docker compose up -d`, or restore it from the backup
 9. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
     ```fish
     launchctl kickstart gui/(id -u)/local.minion.immich-backup

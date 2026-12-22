@@ -6,13 +6,25 @@ export PATH="$HOME/.orbstack/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
 DATA="/Volumes/Immich"
 DUMP="$DATA/db-backups/db_backup.sql"
-# The Storage Box address is in ~/.config/restic/repository, not here: this repo is public
-RESTIC=(restic
-  --repository-file "$HOME/.config/restic/repository"
-  --password-file "$HOME/.config/restic/password"
-  -o "sftp.args=-i $HOME/.ssh/hetzner")
+RESTIC=(restic -o "sftp.args=-i $HOME/.ssh/hetzner")
 
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') ==="
+
+# Restic's password and the Storage Box address come from 1Password's Fleet vault. Tried for
+# five minutes in case the network is down. Not through varlock: macOS gives the drive
+# permission to the program launchd starts, and that has to stay /bin/bash
+fleet() {
+  local try
+  for try in 1 2 3 4 5; do
+    "$HOME/Development/covenant/ansible/fleet.sh" "$@" && return
+    sleep 60
+  done
+  echo "Can't read \"$1\" from 1Password, nothing was backed up" >&2
+  return 1
+}
+RESTIC_PASSWORD="$(fleet "Hetzner: Restic")"
+RESTIC_REPOSITORY="$(fleet "Hetzner: Restic" url)"
+export RESTIC_PASSWORD RESTIC_REPOSITORY
 
 # Tietokannan dump. Ensin väliaikaiseen tiedostoon, jotta epäonnistunut dump ei tyhjennä edellistä.
 docker exec immich_postgres pg_dumpall --clean --if-exists --username=postgres > "$DUMP.tmp"

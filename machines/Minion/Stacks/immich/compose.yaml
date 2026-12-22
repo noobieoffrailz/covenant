@@ -1,13 +1,17 @@
+# Needs varlock, see .env.schema. The :? stops a start without it (for example from Arcane)
 name: immich
 
 services:
   immich-server:
     container_name: immich_server
-    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:?start with varlock}
     volumes:
       - ${UPLOAD_LOCATION}:/data
-    env_file:
-      - .env
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?start with varlock}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_DATABASE_NAME: ${DB_DATABASE_NAME}
+      TZ: Europe/Helsinki
     ports:
       - '2283:2283'
     depends_on:
@@ -19,11 +23,11 @@ services:
 
   immich-machine-learning:
     container_name: immich_machine_learning
-    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:?start with varlock}
     volumes:
       - model-cache:/cache
-    env_file:
-      - .env
+    environment:
+      TZ: Europe/Helsinki
     restart: always
     healthcheck:
       disable: false
@@ -39,7 +43,7 @@ services:
     container_name: immich_postgres
     image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
     environment:
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?start with varlock}
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_DB: ${DB_DATABASE_NAME}
       POSTGRES_INITDB_ARGS: '--data-checksums'

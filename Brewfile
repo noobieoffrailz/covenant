@@ -75,6 +75,7 @@ if profile == "minion"
   brew "nut" # UPS client; its config has a password and is not in this repo
   brew "restic" # Immich backups
   brew "rsync" # newer than the one in macOS
+  brew "dmno-dev/tap/varlock", trusted: true # gives stacks their secrets from 1Password
   brew "yle-dl" # downloads from Yle Areena
   cask "jellyfin" # media server, port 8096
   cask "steam"
