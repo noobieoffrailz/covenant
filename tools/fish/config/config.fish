@@ -1,4 +1,4 @@
-for tool in brew mise bat eza ghostty git lazygit nvim omp zoxide
+for tool in ansible brew mise bat eza ghostty git lazygit nvim omp zoxide
     set -l file $CONFIG_DIR/tools/$tool/$tool.fish
     test -f $file; and source $file
 end

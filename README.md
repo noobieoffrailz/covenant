@@ -204,6 +204,7 @@ Both files set the same profile, which picks the `Brewfile` sections and the git
   - unload with `launchctl bootout gui/(id -u)/<label>` and delete its link from `~/Library/LaunchAgents`
 - Ghostty doesn't pick up config changes by itself, reload with `Cmd+Shift+,`
 - The menu bar settings are undocumented numbers, so a macOS update might break them
+- `tools/ansible/ansible.fish` hides Ansible's `DSA is deprecated` warning. It comes from Ansible's own code, not from our keys. Remove when fixed
 - `com.tailscale.up` exists because the Tailscale app [doesn't reconnect after login - tailscale#21092](https://github.com/tailscale/tailscale/issues/21092). Remove when fixed.
 
 ## Credits
