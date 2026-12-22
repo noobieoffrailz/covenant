@@ -87,7 +87,7 @@ Minion has no 1Password, so these are done by hand. The secrets are in 1Password
    ssh minion 'cat ~/.ssh/pie.pub' | ssh pie 'cat >> ~/.ssh/authorized_keys'
    ssh minion 'cat ~/.ssh/hetzner.pub' | ssh pie 'sudo ssh -p 23 <storage box> install-ssh-key'
    ```
-5. **Restic**: put the password from 1Password ("Restic – Hetzner Storage Box") in `~/.config/restic/password`, and `sftp://<storage box>:23/` in `~/.config/restic/repository`. Both with `chmod 600`
+5. **Restic**: put the password from 1Password ("Hetzner: Restic") in `~/.config/restic/password`, and `sftp://<storage box>:23/` in `~/.config/restic/repository`. Both with `chmod 600`
 6. **`.env` files**: make `~/Stacks/immich/.env` and `~/Stacks/arcane/.env` from the `.env.example` next to them, with values from 1Password
 7. **Arcane**: `cd ~/Stacks/arcane; and docker compose up -d`
    - first password: `docker cp arcane:/app/data/initial-admin-password - | tar -xO`, user `arcane`. Change it right away
