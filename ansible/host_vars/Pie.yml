@@ -1,4 +1,4 @@
-pie_user: iivo
+pie_user: pie
 pie_home: "/home/{{ pie_user }}"
 pie_timezone: Europe/Helsinki
 
