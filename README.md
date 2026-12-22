@@ -112,8 +112,8 @@ Minion has no 1Password, so these are done by hand. The secrets are in 1Password
    - metadata: English, Finland
    - "Allow remote connections" on, automatic port mapping off
 6. **Hardware transcoding**: `Dashboard → Playback → Transcoding`: Apple VideoToolbox, every hardware decoding codec on, hardware encoding on, "Allow encoding in HEVC format" on
-7. **`jelly.home`** on Pie: a Pi-hole Local DNS record `jelly.home` → `192.168.1.240`, and a Caddyfile block with `reverse_proxy 192.168.1.233:8096`
-8. **Apple TV**: Infuse → Add Media Server → Jellyfin, address `192.168.1.233`, port `8096`. The IP, not `jelly.home`, so watching doesn't depend on Pie
+7. **`mov.ile.me`** on Pie: a Pi-hole Local DNS record `mov.ile.me` → `192.168.1.240`, and a `handle` block in the `*.ile.me` section of the Caddyfile with `reverse_proxy 192.168.1.233:8096`
+8. **Apple TV**: Infuse → Add Media Server → Jellyfin, address `192.168.1.233`, port `8096`. The IP, not `mov.ile.me`, so watching doesn't depend on Pie
 9. **Naming**, no brackets in folder names:
    - movies: `Movies/Name (Year)/Name (Year).ext`, subtitles `Name (Year).en.srt`
    - shows: `Series/Show (Year)/Season NN/Show SxxEyy.ext`, specials in `Specials/`
