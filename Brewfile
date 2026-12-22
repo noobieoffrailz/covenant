@@ -11,6 +11,7 @@ brew "bat"
 brew "eza"
 brew "fish"
 brew "git-delta"
+brew "gitleaks" # stops a commit that has a secret in it
 brew "jandedobbeleer/oh-my-posh/oh-my-posh", trusted: true
 brew "lazygit"
 brew "mise"

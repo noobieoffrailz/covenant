@@ -46,6 +46,31 @@
   loop_control:
     label: "{{ item.path | relpath(repo_dir ~ '/home') }}"
 
+# agents/skills/* -> ~/.agents/skills/ (Codex) and ~/.claude/skills/ (Claude), linked one by one
+# so skills from elsewhere stay
+- name: Create the agents' skill folders
+  ansible.builtin.file:
+    path: "{{ home_dir }}/{{ item }}"
+    state: directory
+  loop: [.agents/skills, .claude/skills]
+  when: agent_skills
+
+- name: Find agent skills
+  ansible.builtin.find:
+    paths: "{{ repo_dir }}/agents/skills"
+    file_type: directory
+  register: skill_folders
+
+- name: Link agent skills
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/link.yml"
+  vars:
+    link_src: "{{ item.0.path }}"
+    link_dest: "{{ home_dir }}/{{ item.1 }}/{{ item.0.path | basename }}"
+  loop: "{{ skill_folders.files | product(['.agents/skills', '.claude/skills']) | list }}"
+  loop_control:
+    label: "{{ item.1 }}/{{ item.0.path | basename }}"
+  when: agent_skills
+
 # machines/<Name>/* -> ~/* for this machine only. Copied, not linked: Docker
 # containers (Arcane) can't follow links into the repo. A file that was changed
 # outside the repo is kept next to it with a timestamp before it's replaced

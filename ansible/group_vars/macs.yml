@@ -5,6 +5,9 @@ launch_agents:
 # LaunchAgents that run on a schedule: linked and loaded, but never started by the playbook
 scheduled_agents: []
 
+# Skills for AI agents about these machines (agents/skills/). Not on the work Mac
+agent_skills: true
+
 # Need sudo, so only applied when the playbook is run by hand (see the system role)
 pmset_settings: {}
 nut_client: false

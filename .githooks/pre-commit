@@ -1,0 +1,8 @@
+#!/bin/sh
+# This repo is public: stop a commit that looks like it has a password, key or token in it
+PATH="$PATH:/opt/homebrew/bin"
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "gitleaks is missing, run bx to install it" >&2
+    exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner "$(git rev-parse --show-toplevel)"

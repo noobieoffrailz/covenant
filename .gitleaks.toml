@@ -1,0 +1,8 @@
+# Used by .githooks/pre-commit
+[extend]
+useDefault = true
+
+[[rules]]
+id = "storage-box"
+description = "Hetzner Storage Box address"
+regex = '''u\d{5,7}(-sub\d+)?@?[\w.-]*your-storagebox\.de'''
