@@ -9,5 +9,9 @@ tailscale_routes: 192.168.1.0/24
 pie_stacks: [pihole, caddy, arcane-agent]
 caddy_image: caddy-cloudflare:2.11.4 # same version in Stacks/caddy/Dockerfile and compose.yaml
 
+# Folders of tools/ that Pie uses, and the version of the prompt program
+terminal_tools: [bat, eza, fish, omp, zoxide]
+omp_version: 33.4.4
+
 # Settings backup made before a reinstall, only used with --tags restore
 restore_archive: "{{ lookup('env', 'HOME') }}/Stacks/pie-backup/pie.tar.gz"

@@ -119,7 +119,7 @@ Minion has no 1Password, so these are done by hand. The secrets are in 1Password
 
 ### Pie
 
-Raspberry Pi 4 with Raspberry Pi OS Lite. Runs DNS (Pi-hole), HTTPS for `*.ile.me` (Caddy), the Tailscale subnet router and the UPS server (NUT). The playbook runs on Minion and works over SSH, nothing from this repo is installed on Pie:
+Raspberry Pi 4 with Raspberry Pi OS Lite. Runs DNS (Pi-hole), HTTPS for `*.ile.me` (Caddy), the Tailscale subnet router and the UPS server (NUT). The playbook runs on Minion and works over SSH. The repo itself isn't on Pie, only copies of the files it needs:
 
 ```fish
 ansible-playbook ansible/site.yml --limit Pie
@@ -138,6 +138,7 @@ ansible-playbook ansible/site.yml --limit Pie
   ```
 - **Arcane agent**: its token works once. After a reinstall, make a new one in Arcane (`Agents → Add Agent`), replace it in `Arcane: Pie` before running the playbook and remove the old agent
 - **New `ile.me` name**: add it to `FTLCONF_dns_hosts` in Pi-hole's `compose.yaml` and a `handle` block to the Caddyfile, then run the playbook with `--tags stacks`
+- **Terminal**: the same fish and prompt as on the Macs, copied from `tools/`. After changing them, commit and run the playbook with `--tags terminal`
 - **New Caddy version**: change it in the `Dockerfile` (twice), `compose.yaml` and `host_vars/Pie.yml`
 
 ## Day to day

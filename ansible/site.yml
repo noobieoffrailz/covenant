@@ -26,3 +26,4 @@
     - { role: stacks, tags: [stacks] }
     - { role: nut, tags: [nut] }
     - { role: rex, tags: [rex] }
+    - { role: terminal, tags: [terminal] }

@@ -1,0 +1,73 @@
+# The same shell and prompt as on the Macs. The settings are copied from the last commit on
+# the machine that runs the playbook, into the same folder structure as in the repo
+- name: Install the shell and its tools
+  ansible.builtin.apt:
+    name: [bat, eza, fish, zoxide]
+
+# Debian calls it batcat
+- name: Make bat available by its own name
+  ansible.builtin.file:
+    src: /usr/bin/batcat
+    dest: /usr/local/bin/bat
+    state: link
+
+- name: Download oh-my-posh
+  ansible.builtin.get_url:
+    url: "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v{{ omp_version }}/posh-linux-arm64"
+    dest: "/opt/oh-my-posh-{{ omp_version }}"
+    mode: "0755"
+
+- name: Use this version of oh-my-posh
+  ansible.builtin.file:
+    src: "/opt/oh-my-posh-{{ omp_version }}"
+    dest: /usr/local/bin/oh-my-posh
+    state: link
+
+- name: Pack the settings
+  ansible.builtin.command: >-
+    git -C {{ repo_dir | quote }} archive --format=tar -o /tmp/covenant-terminal.tar HEAD
+    {{ terminal_tools | map('regex_replace', '^', 'tools/') | join(' ') }}
+  delegate_to: localhost
+  become: false
+  changed_when: false
+
+- name: Create the settings folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ pie_user }}"
+    group: "{{ pie_user }}"
+    mode: "0755"
+  loop: ["{{ pie_home }}/.config", "{{ pie_home }}/.config/covenant"]
+
+- name: Copy the settings
+  ansible.builtin.unarchive:
+    src: /tmp/covenant-terminal.tar
+    dest: "{{ pie_home }}/.config/covenant"
+    owner: "{{ pie_user }}"
+    group: "{{ pie_user }}"
+
+- name: Link the settings
+  ansible.builtin.file:
+    src: "{{ pie_home }}/.config/covenant/tools/{{ item }}/config"
+    dest: "{{ pie_home }}/.config/{{ item }}"
+    state: link
+    force: true
+    owner: "{{ pie_user }}"
+    group: "{{ pie_user }}"
+    follow: false
+  loop: "{{ terminal_tools | difference(['zoxide']) }}"
+
+- name: Check that fish starts
+  ansible.builtin.command: fish -c 'echo $GLOBAL_THEME_COLOR'
+  become_user: "{{ pie_user }}"
+  environment:
+    HOME: "{{ pie_home }}"
+  register: fish_check
+  changed_when: false
+  failed_when: not fish_check.stdout.startswith('#')
+
+- name: Use fish as the login shell
+  ansible.builtin.user:
+    name: "{{ pie_user }}"
+    shell: /usr/bin/fish
