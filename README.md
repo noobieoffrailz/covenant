@@ -92,9 +92,8 @@ Minion has no 1Password, so these are done by hand. The secrets are in 1Password
 7. **Arcane**: `cd ~/Stacks/arcane; and docker compose up -d`
    - first password: `docker cp arcane:/app/data/initial-admin-password - | tar -xO`, user `arcane`. Change it right away
    - `Images → Registries → Add Registry`: type "Generic (Docker / OCI)", URL `ghcr.io`, user `noobieoffrailz`, and as the token a GitHub **classic** personal access token with only `read:packages` and no expiry. Fine-grained tokens don't work with ghcr.io. The token is in Arcane's 1Password item. Without it Arcane's image update check hits ghcr.io's limit (`toomanyrequests`)
-8. **HTTPS for Arcane** (the iOS app needs it): `/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg 3552`. Needs "HTTPS Certificates" on in Tailscale's DNS settings
-9. **Immich**: `cd ~/Stacks/immich; and docker compose up -d`, or restore it from the backup
-10. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
+8. **Immich**: `cd ~/Stacks/immich; and docker compose up -d`, or restore it from the backup
+9. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
     ```fish
     launchctl kickstart gui/(id -u)/local.minion.immich-backup
     launchctl print gui/(id -u)/local.minion.immich-backup | grep "last exit"
@@ -117,6 +116,19 @@ Minion has no 1Password, so these are done by hand. The secrets are in 1Password
 9. **Naming**, no brackets in folder names:
    - movies: `Movies/Name (Year)/Name (Year).ext`, subtitles `Name (Year).en.srt`
    - shows: `Series/Show (Year)/Season NN/Show SxxEyy.ext`, specials in `Specials/`
+
+### Pie
+
+Raspberry Pi 4 with Raspberry Pi OS Lite. Runs DNS (Pi-hole), HTTPS for `*.ile.me` (Caddy), the Tailscale subnet router and the UPS server (NUT). The playbook runs on Minion and works over SSH, nothing from this repo is installed on Pie:
+
+```fish
+ansible-playbook ansible/site.yml --limit Pie
+```
+
+- **Settings** are in `machines/Pie/` and `ansible/host_vars/Pie.yml`. Pi-hole's DNS names are in its `compose.yaml` and can't be changed in the web interface
+- **Secrets** come from 1Password's `Fleet` vault: the `password` field of `Pi-hole`, `Cloudflare`, `NUT: Pie` and `NUT: Minion`. Don't rename them. Minion reads them with a service account that only sees that vault. Its token is in `~/.config/op/fleet-token` (`chmod 600`)
+- **New `ile.me` name**: add it to `FTLCONF_dns_hosts` in Pi-hole's `compose.yaml` and a `handle` block to the Caddyfile, then run the playbook with `--tags stacks`
+- **New Caddy version**: change it in the `Dockerfile` (twice), `compose.yaml` and `host_vars/Pie.yml`
 
 ## Day to day
 

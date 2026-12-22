@@ -1,0 +1,16 @@
+# Pie has no access to 1Password. The secrets are read on the machine that runs the playbook
+- name: Read Pie's secrets from 1Password
+  ansible.builtin.set_fact:
+    secret_pihole: "{{ lookup('pipe', fleet ~ ('Pi-hole' | quote)) }}"
+    secret_cloudflare: "{{ lookup('pipe', fleet ~ ('Cloudflare' | quote)) }}"
+    secret_nut_primary: "{{ lookup('pipe', fleet ~ ('NUT: Pie' | quote)) }}"
+    secret_nut_minion: "{{ lookup('pipe', fleet ~ ('NUT: Minion' | quote)) }}"
+  vars:
+    fleet: "{{ (repo_dir ~ '/ansible/fleet.sh') | quote ~ ' ' }}"
+  no_log: true
+
+- name: Check that no secret is empty
+  ansible.builtin.assert:
+    that: [secret_pihole != '', secret_cloudflare != '', secret_nut_primary != '', secret_nut_minion != '']
+    quiet: true
+  no_log: true

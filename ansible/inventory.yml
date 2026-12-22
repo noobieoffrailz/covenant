@@ -8,3 +8,8 @@ all:
         Minion:
       vars:
         ansible_connection: local
+    # Managed over SSH from Minion, with the `pie` host in ~/.ssh/config.d
+    pie:
+      hosts:
+        Pie:
+          ansible_host: pie

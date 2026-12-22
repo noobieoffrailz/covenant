@@ -1,0 +1,26 @@
+- name: Install Docker
+  ansible.builtin.apt:
+    name: [docker.io, docker-cli, docker-compose]
+
+- name: Limit the size of container logs
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "10m", "max-file": "3" }
+      }
+    mode: "0644"
+  register: docker_config
+
+- name: Start Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    state: "{{ 'restarted' if docker_config is changed else 'started' }}"
+    enabled: true
+
+- name: Allow Docker without sudo
+  ansible.builtin.user:
+    name: "{{ pie_user }}"
+    groups: docker
+    append: true

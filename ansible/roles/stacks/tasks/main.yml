@@ -1,0 +1,78 @@
+# machines/Pie/Stacks/ -> ~/Stacks on Pie. Secrets are written here, never to the repo
+- name: Copy the stacks
+  ansible.builtin.copy:
+    src: "{{ repo_dir }}/machines/Pie/Stacks/"
+    dest: "{{ pie_home }}/Stacks/"
+    owner: "{{ pie_user }}"
+    group: "{{ pie_user }}"
+    mode: "0644"
+    directory_mode: "0755"
+  register: stack_files
+
+- name: Create the folder for Caddy's secrets
+  ansible.builtin.file:
+    path: "{{ pie_home }}/Stacks/caddy/secrets"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write the Cloudflare token
+  ansible.builtin.copy:
+    content: "{{ secret_cloudflare }}"
+    dest: "{{ pie_home }}/Stacks/caddy/secrets/cloudflare-token"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  register: caddy_token
+
+- name: Write the Pi-hole password
+  ansible.builtin.copy:
+    content: "PIHOLE_PASSWORD='{{ secret_pihole }}'\n"
+    dest: "{{ pie_home }}/Stacks/pihole/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+# --- Caddy with the Cloudflare plugin, built on Pie (takes several minutes) ---
+- name: Look for the Caddy image
+  ansible.builtin.command: docker image inspect {{ caddy_image }}
+  register: caddy_image_check
+  changed_when: false
+  failed_when: false
+
+- name: Build the Caddy image
+  ansible.builtin.command: docker build --pull -t {{ caddy_image }} {{ pie_home }}/Stacks/caddy
+  when: caddy_image_check.rc != 0
+
+- name: Check the Caddyfile
+  ansible.builtin.command: >-
+    docker run --rm
+    -v {{ pie_home }}/Stacks/caddy/config:/etc/caddy:ro
+    -v {{ pie_home }}/Stacks/caddy/secrets:/run/secrets:ro
+    {{ caddy_image }} caddy validate --config /etc/caddy/Caddyfile
+  changed_when: false
+  no_log: true # an error message can contain the token
+
+- name: Start the stacks
+  ansible.builtin.command:
+    cmd: docker compose up -d
+    chdir: "{{ pie_home }}/Stacks/{{ item }}"
+  loop: "{{ pie_stacks }}"
+  register: stacks_up
+  changed_when: stacks_up.stderr is search('Started|Recreated')
+
+- name: Restart Caddy when its settings changed
+  ansible.builtin.command: docker restart caddy
+  when: stack_files is changed or caddy_token is changed
+  changed_when: true
+
+- name: Wait for Pi-hole to answer
+  ansible.builtin.command: docker exec pihole dig +short +time=2 +tries=1 immich.ile.me @127.0.0.1
+  register: pihole_answer
+  until: pihole_answer.stdout | trim == '192.168.1.240'
+  retries: 30
+  delay: 4
+  changed_when: false

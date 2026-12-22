@@ -17,5 +17,6 @@
 
 # machine files: secrets and data stay on the machine
 /machines/*/Stacks/*/.env
+/machines/*/Stacks/*/secrets/
 /machines/*/Stacks/*/logs/
 /machines/*/Stacks/*/postgres/

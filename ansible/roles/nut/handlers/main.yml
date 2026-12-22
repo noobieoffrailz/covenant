@@ -1,0 +1,16 @@
+# The UPS can be plugged in before NUT's udev rules exist
+- name: Give NUT access to the UPS
+  ansible.builtin.shell: udevadm control --reload-rules && udevadm trigger --subsystem-match=usb && udevadm settle
+  listen: Restart NUT
+
+- name: Restart NUT's services
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: restarted
+  loop: [nut-driver-enumerator, nut-server, nut-monitor]
+  listen: Restart NUT
+
+- name: Restart Apache
+  ansible.builtin.systemd_service:
+    name: apache2
+    state: restarted

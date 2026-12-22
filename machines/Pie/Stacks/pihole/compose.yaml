@@ -1,0 +1,18 @@
+# Settings given here can't be changed in the web interface. Change them in the repo
+services:
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: Europe/Helsinki
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      FTLCONF_webserver_port: 8080o
+      FTLCONF_dns_listeningMode: all
+      FTLCONF_dns_upstreams: 8.8.8.8;8.8.4.4
+      # Every name points to Pie, where Caddy passes it on
+      FTLCONF_dns_hosts: >-
+        192.168.1.240 immich.ile.me;192.168.1.240 mov.ile.me;192.168.1.240 arcane.ile.me;192.168.1.240 pihole.ile.me;192.168.1.240 ups.ile.me
+    volumes:
+      - ./etc-pihole:/etc/pihole

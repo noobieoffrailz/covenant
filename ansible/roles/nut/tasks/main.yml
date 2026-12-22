@@ -1,0 +1,59 @@
+# NUT server for the UPS (USB) and its status page, https://ups.ile.me
+- name: Install NUT and Apache
+  ansible.builtin.apt:
+    name: [nut, nut-cgi, apache2]
+
+- name: Copy NUT's settings
+  ansible.builtin.copy:
+    src: "{{ repo_dir }}/machines/Pie/nut/{{ item }}"
+    dest: "/etc/nut/{{ item }}"
+    owner: root
+    group: nut
+    mode: "0640"
+  loop: [nut.conf, ups.conf, upsd.conf]
+  notify: Restart NUT
+
+# Read by Apache, which isn't in the nut group. No secrets here
+- name: Copy the status page's settings
+  ansible.builtin.copy:
+    src: "{{ repo_dir }}/machines/Pie/nut/hosts.conf"
+    dest: /etc/nut/hosts.conf
+    mode: "0644"
+
+- name: Write NUT's settings with passwords
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/nut/{{ item }}"
+    owner: root
+    group: nut
+    mode: "0640"
+  loop: [upsd.users, upsmon.conf]
+  no_log: true
+  notify: Restart NUT
+
+- name: Turn on NUT
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+  loop: [nut-driver-enumerator, nut-server, nut-monitor]
+
+# --- Status page: port 80 belongs to Caddy ---
+- name: Move Apache to port 8081
+  ansible.builtin.copy:
+    dest: /etc/apache2/ports.conf
+    content: "Listen 127.0.0.1:8081\n"
+    mode: "0644"
+  notify: Restart Apache
+
+- name: Move Apache's site to port 8081
+  ansible.builtin.replace:
+    path: /etc/apache2/sites-available/000-default.conf
+    regexp: '<VirtualHost \*:\d+>'
+    replace: "<VirtualHost *:8081>"
+  notify: Restart Apache
+
+- name: Allow Apache to run the status page
+  ansible.builtin.command: a2enmod cgid
+  args:
+    creates: /etc/apache2/mods-enabled/cgid.load
+  notify: Restart Apache

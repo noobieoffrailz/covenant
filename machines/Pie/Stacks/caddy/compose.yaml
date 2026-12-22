@@ -1,0 +1,16 @@
+services:
+  caddy:
+    image: caddy-cloudflare:2.11.4 # built on Pie from the Dockerfile
+    pull_policy: never
+    container_name: caddy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./config:/etc/caddy:ro
+      - ./secrets:/run/secrets:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

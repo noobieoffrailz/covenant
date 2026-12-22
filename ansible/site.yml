@@ -12,3 +12,17 @@
     - { role: system, tags: [system, sudo] }
     - { role: repo, tags: [repo] }
     - { role: post_install, tags: [never, post-install] }
+
+# Never runs after `git pull`. On Minion: ansible-playbook ansible/site.yml --limit Pie
+- name: Configure Pie
+  hosts: pie
+  become: true
+  roles:
+    - { role: restore, tags: [never, restore] }
+    - { role: linux, tags: [linux] }
+    - { role: docker, tags: [docker] }
+    - { role: tailscale, tags: [tailscale] }
+    - { role: fleet, tags: [stacks, nut] }
+    - { role: stacks, tags: [stacks] }
+    - { role: nut, tags: [nut] }
+    - { role: rex, tags: [rex] }

@@ -1,0 +1,13 @@
+pie_user: iivo
+pie_home: "/home/{{ pie_user }}"
+pie_timezone: Europe/Helsinki
+
+# Subnet router: makes the home network reachable over Tailscale
+tailscale_routes: 192.168.1.0/24
+
+# Containers in machines/Pie/Stacks/, started in this order
+pie_stacks: [pihole, caddy]
+caddy_image: caddy-cloudflare:2.11.4 # same version in Stacks/caddy/Dockerfile and compose.yaml
+
+# Settings backup made before a reinstall, only used with --tags restore
+restore_archive: "{{ lookup('env', 'HOME') }}/Stacks/pie-backup/pie.tar.gz"

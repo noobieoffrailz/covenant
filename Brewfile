@@ -71,6 +71,7 @@ if profile == "upbook"
 end
 
 if profile == "minion"
+  cask "1password-cli" # reads the Fleet vault with a service account
   brew "nut" # UPS client; its config has a password and is not in this repo
   brew "restic" # Immich backups
   brew "rsync" # newer than the one in macOS

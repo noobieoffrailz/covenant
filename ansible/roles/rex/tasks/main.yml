@@ -1,0 +1,57 @@
+# Debian has an unrelated package with the same name, so it is pinned to Superlogical's
+- name: Add Rex's package key
+  ansible.builtin.copy:
+    src: "{{ repo_dir }}/machines/Pie/rex-archive-keyring.gpg"
+    dest: /usr/share/keyrings/rex-archive-keyring.gpg
+    mode: "0644"
+
+- name: Pin Rex to its own package source
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/rex
+    content: |
+      Package: rex
+      Pin: origin pkgs.superlogical.com
+      Pin-Priority: 1001
+
+      Package: rex
+      Pin: release *
+      Pin-Priority: -1
+    mode: "0644"
+
+- name: Add Rex's package source
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/rex.sources
+    content: |
+      Types: deb
+      URIs: https://pkgs.superlogical.com/rex/apt
+      Suites: stable
+      Components: main
+      Architectures: arm64
+      Signed-By: /usr/share/keyrings/rex-archive-keyring.gpg
+    mode: "0644"
+  register: rex_source
+
+- name: Install Rex
+  ansible.builtin.apt:
+    name: rex
+    update_cache: "{{ rex_source is changed }}"
+
+- name: Keep the user's services running without a login
+  ansible.builtin.command: loginctl enable-linger {{ pie_user }}
+  args:
+    creates: "/var/lib/systemd/linger/{{ pie_user }}"
+
+- name: Find the user's ID
+  ansible.builtin.command: id -u {{ pie_user }}
+  register: pie_uid
+  changed_when: false
+
+- name: Start Rex
+  ansible.builtin.systemd_service:
+    name: rex.socket
+    scope: user
+    state: started
+    enabled: true
+  become_user: "{{ pie_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ pie_uid.stdout }}"

@@ -1,0 +1,55 @@
+- name: Add Tailscale's package key
+  ansible.builtin.get_url:
+    url: https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg
+    dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+    mode: "0644"
+
+- name: Add Tailscale's package source
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/tailscale.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian trixie main
+    mode: "0644"
+  register: tailscale_source
+
+- name: Install Tailscale
+  ansible.builtin.apt:
+    name: tailscale
+    update_cache: "{{ tailscale_source is changed }}"
+
+- name: Allow forwarding (subnet router)
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-tailscale.conf
+  loop: [net.ipv4.ip_forward, net.ipv6.conf.all.forwarding]
+
+- name: Start Tailscale
+  ansible.builtin.systemd_service:
+    name: tailscaled
+    state: started
+    enabled: true
+
+- name: Check whether Tailscale is signed in
+  ansible.builtin.command: tailscale status --json
+  register: tailscale_status
+  changed_when: false
+  failed_when: false
+  until: (tailscale_status.stdout | default('{}', true) | from_json).BackendState | default('') in ['Running', 'NeedsLogin', 'Stopped']
+  retries: 10
+  delay: 3
+
+# accept-dns off: Pie must not use its own Pi-hole, or it can't start from scratch
+- name: Apply Tailscale's settings
+  ansible.builtin.command: >-
+    tailscale set --hostname={{ inventory_hostname }} --advertise-routes={{ tailscale_routes }}
+    --accept-dns=false --accept-routes=false
+  changed_when: false
+  when: (tailscale_status.stdout | from_json).BackendState == 'Running'
+
+- name: Tailscale needs a login
+  ansible.builtin.debug:
+    msg: >-
+      Tailscale is not signed in. On Pie: sudo tailscale up --hostname={{ inventory_hostname }}
+      --advertise-routes={{ tailscale_routes }} --accept-dns=false
+  when: (tailscale_status.stdout | from_json).BackendState != 'Running'

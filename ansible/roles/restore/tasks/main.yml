@@ -1,0 +1,25 @@
+# Only after a reinstall, with --tags all,restore. Brings back the SSH host keys and Tailscale's
+# state, so Pie stays the same machine (same Tailscale address, routes and known_hosts)
+- name: Copy the backup
+  ansible.builtin.copy:
+    src: "{{ restore_archive }}"
+    dest: /root/restore.tar.gz
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Restore the SSH host keys and Tailscale's state
+  ansible.builtin.command: >-
+    tar xzf /root/restore.tar.gz -C / --same-owner --wildcards
+    etc/ssh/ssh_host_* var/lib/tailscale
+  changed_when: true
+
+- name: Remove the copy of the backup
+  ansible.builtin.file:
+    path: /root/restore.tar.gz
+    state: absent
+
+- name: Use the restored host keys
+  ansible.builtin.systemd_service:
+    name: ssh
+    state: restarted
