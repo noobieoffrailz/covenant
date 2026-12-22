@@ -1,0 +1,6 @@
+{
+  "steps": [
+    { "name": "Post-install", "docs": "README.md", "check": "test -f ~/.ssh/config.d/minion && test -f ~/.ssh/config.d/pie" },
+    { "name": "Tailscale CLI", "docs": "README.md", "check": "command -v tailscale" }
+  ]
+}

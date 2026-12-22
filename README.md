@@ -54,6 +54,7 @@ ansible-playbook ansible/site.yml --limit (hostname -s) --tags post-install
 - **Local changes**: everything is symlinked, so changes are reflected instantly
 - **Remote changes**: a git hook re-runs the playbook automatically after `git pull`
 - **Packages**: edit `Brewfile`, followed by `bx`. It asks before installing or removing anything
+- **Status**: `cs` shows what needs attention on this machine. On Minion it also shows Pie
 
 To run the playbook by hand (add `--ask-become-pass` if it needs sudo):
 

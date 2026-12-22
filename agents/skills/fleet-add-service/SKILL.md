@@ -14,7 +14,8 @@ Services go to Minion. Pie is only for the network and the UPS.
    - ask Iivo to create the 1Password item `<Service>: <what>` in `Fleet`, value in the `password` field
 3. **Address**: see "New `ile.me` address" in `docs/pie.md`
 4. **Backup**: if losing the data would matter, add it to `backup.sh`. If you leave it out, tell Iivo
-5. **Docs**: address to `docs/network.md`, manual steps to `docs/minion.md`
-6. apply to Minion and start the stack
-7. apply to Pie with `--tags stacks`
-8. check that the address opens
+5. **Status**: add the service, its containers and manual steps to `status/machines/Minion.json`, and the address to `Pie.json`
+6. **Docs**: address to `docs/network.md`, manual steps to `docs/minion.md`
+7. apply to Minion and start the stack
+8. apply to Pie with `--tags stacks`
+9. check that the address opens

@@ -20,11 +20,10 @@ Not included:
 On Minion:
 
 ```fish
-launchctl print gui/(id -u)/local.minion.immich-backup | grep "last exit"
 grep -E "^===|saved|rror|failed" ~/Stacks/immich/logs/backup.log | tail -6
 ```
 
-The exit code should be 0, and the newest snapshots from last night.
+It should have last night's date, three `saved` lines and `=== exit 0 ===` at the end. `cs` also tells if the backup failed or is too old.
 
 To run the backup by hand:
 

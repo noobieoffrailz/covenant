@@ -7,8 +7,19 @@ Add these, all named after `hostname -s` (case-sensitive):
 - an entry in `ansible/inventory.yml`
 - `ansible/host_vars/<Name>.yml`
 - `tools/fish/config/machines/<Name>.fish`
+- `status/machines/<Name>.json`
 
 `<Name>.yml` and `<Name>.fish` set the same profile. It picks the `Brewfile` sections and the git identity (`tools/git/config/profiles/<profile>.profile`).
+
+## Status checks
+
+`status/machines/<Name>.json` has what `cs` checks on each machine:
+
+- `services`: a `url` that should answer, or a `check` command that should exit with 0
+- `containers`: names of the containers that should be running
+- `steps`: things done by hand. Without a `check`, it's always listed as "check by hand"
+
+Checks only read. They can't use `sudo` or ask for anything.
 
 ## New tool
 

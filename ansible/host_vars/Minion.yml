@@ -6,12 +6,13 @@ launch_agents: []
 # Loaded but not started: they run on their own schedule
 scheduled_agents:
   - local.minion.immich-backup
+  - local.minion.status
 
 # Created in $HOME, in addition to the folders of machines/Minion/
 machine_directories:
   - Stacks/immich/logs
 
-# Always on. autorestart 0 + autorestartatconnect 1: see README → Minion → Power test
+# Always on. autorestart 0 + autorestartatconnect 1: see "Power test" in docs/minion.md
 pmset_settings:
   sleep: 0
   standby: 0

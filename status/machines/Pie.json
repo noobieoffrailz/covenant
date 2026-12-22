@@ -1,0 +1,14 @@
+{
+  "ssh": "pie",
+  "disks": ["/"],
+  "containers": ["pihole", "caddy", "arcane-agent"],
+  "services": [
+    { "name": "immich.ile.me", "url": "https://immich.ile.me", "address": "192.168.1.240" },
+    { "name": "mov.ile.me", "url": "https://mov.ile.me", "address": "192.168.1.240" },
+    { "name": "arcane.ile.me", "url": "https://arcane.ile.me", "address": "192.168.1.240" },
+    { "name": "pihole.ile.me", "url": "https://pihole.ile.me", "address": "192.168.1.240" },
+    { "name": "ups.ile.me", "url": "https://ups.ile.me", "address": "192.168.1.240" },
+    { "name": "Tailscale", "check": "tailscale status" }
+  ],
+  "ups": "cyberpower"
+}

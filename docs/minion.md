@@ -26,6 +26,11 @@ Mac mini M6, always on, no display. Runs:
 3. change `IMMICH_VERSION` in `.env.schema` and apply it
 4. `cd ~/Stacks/immich; and varlock run -- docker compose up -d`
 
+**Status**
+- `cs` shows the status of Minion and Pie: what doesn't work, updates, disks, backup and undone manual steps
+- it's also saved every hour to `~/.local/state/covenant/status/<Name>.json`
+- what's checked is in `status/machines/<Name>.json`
+
 ## Gotchas
 
 - If something hangs without an error, check Minion's screen with Screen Sharing. macOS might be asking for access to a drive, or to open a downloaded app

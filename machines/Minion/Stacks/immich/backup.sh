@@ -9,6 +9,8 @@ DUMP="$DATA/db-backups/db_backup.sql"
 RESTIC=(restic -o "sftp.args=-i $HOME/.ssh/hetzner")
 
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') ==="
+# Also when something fails. status/status.py reads both lines
+trap 'echo "=== exit $? ==="' EXIT
 
 # Restic's password and the Storage Box address come from 1Password's Fleet vault. Tried for
 # five minutes in case the network is down. Not through varlock: macOS gives the drive

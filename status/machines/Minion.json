@@ -1,0 +1,22 @@
+{
+  "also": ["Pie"],
+  "disks": ["/", "/Volumes/Immich", "/Volumes/Media"],
+  "containers": ["arcane", "immich_server", "immich_machine_learning", "immich_redis", "immich_postgres"],
+  "services": [
+    { "name": "Immich", "url": "http://localhost:2283/api/server/ping" },
+    { "name": "Jellyfin", "url": "http://localhost:8096/health" },
+    { "name": "Arcane", "url": "http://localhost:3552" },
+    { "name": "UPS client", "check": "test \"$(ps axo comm= | grep -c 'upsmon$')\" -ge 2" }
+  ],
+  "backup": { "job": "local.minion.immich-backup", "log": "~/Stacks/immich/logs/backup.log" },
+  "steps": [
+    { "name": "Automatic login", "docs": "docs/minion.md", "check": "defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser | grep -qx minion" },
+    { "name": "FileVault off", "docs": "docs/minion.md", "check": "fdesetup status | grep -q 'FileVault is Off'" },
+    { "name": "Remote Login", "docs": "docs/minion.md", "check": "nc -z -G 3 localhost 22" },
+    { "name": "Screen Sharing", "docs": "docs/minion.md", "check": "nc -z -G 3 localhost 5900" },
+    { "name": "Fixed address in the router", "docs": "docs/minion.md", "check": "ifconfig | grep -q 'inet 192.168.1.233 '" },
+    { "name": "SSH keys", "docs": "docs/minion.md", "check": "test -f ~/.ssh/github && test -f ~/.ssh/pie && test -f ~/.ssh/hetzner" },
+    { "name": "1Password token", "docs": "docs/minion.md", "check": "test -s ~/.config/op/fleet-token" },
+    { "name": "Power test", "docs": "docs/minion.md" }
+  ]
+}
