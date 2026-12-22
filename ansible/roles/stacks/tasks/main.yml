@@ -36,6 +36,15 @@
     mode: "0600"
   no_log: true
 
+- name: Write the Arcane agent's token
+  ansible.builtin.copy:
+    content: "ARCANE_AGENT_TOKEN='{{ secret_arcane_agent }}'\n"
+    dest: "{{ pie_home }}/Stacks/arcane-agent/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
 # --- Caddy with the Cloudflare plugin, built on Pie (takes several minutes) ---
 - name: Look for the Caddy image
   ansible.builtin.command: docker image inspect {{ caddy_image }}

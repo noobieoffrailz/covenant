@@ -6,7 +6,7 @@ pie_timezone: Europe/Helsinki
 tailscale_routes: 192.168.1.0/24
 
 # Containers in machines/Pie/Stacks/, started in this order
-pie_stacks: [pihole, caddy]
+pie_stacks: [pihole, caddy, arcane-agent]
 caddy_image: caddy-cloudflare:2.11.4 # same version in Stacks/caddy/Dockerfile and compose.yaml
 
 # Settings backup made before a reinstall, only used with --tags restore

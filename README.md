@@ -126,7 +126,7 @@ ansible-playbook ansible/site.yml --limit Pie
 ```
 
 - **Settings** are in `machines/Pie/` and `ansible/host_vars/Pie.yml`. Pi-hole's DNS names are in its `compose.yaml` and can't be changed in the web interface
-- **Secrets** come from 1Password's `Fleet` vault: the `password` field of `Pi-hole`, `Cloudflare`, `NUT: Pie` and `NUT: Minion`. Don't rename them. Minion reads them with a service account that only sees that vault. Its token is in `~/.config/op/fleet-token` (`chmod 600`)
+- **Secrets** come from 1Password's `Fleet` vault: the `password` field of `Pi-hole`, `Cloudflare`, `NUT: Pie`, `NUT: Minion` and `Arcane: Pie`. Don't rename them. Minion reads them with a service account that only sees that vault. Its token is in `~/.config/op/fleet-token` (`chmod 600`)
 - **Backup**: Minion's nightly backup also fetches Pie's keys and settings to `~/Stacks/pie-backup/pie.tar.gz` and sends them to Hetzner with the tag `pie`
 - **Reinstall**: use another DNS server until Pie is back. Write Raspberry Pi OS Lite (64-bit) with Raspberry Pi Imager: host name `Pie`, user `pie`, SSH with both public keys, no Wi-Fi. Allow sudo once on Pie:
   ```sh
@@ -136,6 +136,7 @@ ansible-playbook ansible/site.yml --limit Pie
   ```fish
   ansible-playbook ansible/site.yml --limit Pie --tags all,restore -e '{"ansible_ssh_common_args":"-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"}'
   ```
+- **Arcane agent**: its token works once. After a reinstall, make a new one in Arcane (`Agents → Add Agent`), replace it in `Arcane: Pie` before running the playbook and remove the old agent
 - **New `ile.me` name**: add it to `FTLCONF_dns_hosts` in Pi-hole's `compose.yaml` and a `handle` block to the Caddyfile, then run the playbook with `--tags stacks`
 - **New Caddy version**: change it in the `Dockerfile` (twice), `compose.yaml` and `host_vars/Pie.yml`
 

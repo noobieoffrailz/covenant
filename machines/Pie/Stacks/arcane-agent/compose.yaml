@@ -1,0 +1,19 @@
+# Lets Arcane on Minion see and restart Pie's containers. Only connects outwards, opens no ports.
+# The token works once: the agent trades it for a key of its own, kept in the volume
+services:
+  arcane-agent:
+    image: ghcr.io/getarcaneapp/agent:latest
+    container_name: arcane-agent
+    restart: unless-stopped
+    environment:
+      ARCANE_AGENT: "true"
+      ARCANE_AGENT_TRANSPORT: auto
+      ARCANE_AGENT_TOKEN: ${ARCANE_AGENT_TOKEN}
+      ARCANE_MANAGER_API_URL: http://192.168.1.233:3552
+      TZ: Europe/Helsinki
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+
+volumes:
+  arcane-data:
