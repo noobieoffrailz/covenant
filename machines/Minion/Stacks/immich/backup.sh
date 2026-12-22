@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-# Nightly backup to the Hetzner Storage Box: Immich (photos + database dump) and
-# Jellyfin's own data (users, watch history, library settings), as separate snapshots
+# Nightly backup to the Hetzner Storage Box, as separate snapshots: Immich (photos +
+# database dump), Jellyfin's own data (users, watch history, library settings) and Pie
 export PATH="$HOME/.orbstack/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
 DATA="/Volumes/Immich"
@@ -46,6 +46,25 @@ if [ -d "$JF" ]; then
     --exclude "$JF/log"
 fi
 
+# Pie: what can't be made again from the repo and 1Password (SSH host keys, Tailscale's
+# identity), and the settings in use. pie.tar.gz is also what the `restore` role reads.
+# If Pie doesn't answer, everything else is still backed up and the script fails at the end
+PIE="$HOME/Stacks/pie-backup"
+pie_failed=0
+mkdir -p "$PIE"
+chmod 700 "$PIE"
+# tar returns 1 when a file changes while it's read, which is fine here
+if (umask 077; ssh -o BatchMode=yes -o ConnectTimeout=15 pie \
+  "sudo tar czf - --exclude='pihole-FTL.db*' /etc/ssh /etc/nut /var/lib/tailscale /home/pie/.ssh/authorized_keys /home/pie/Stacks; [ \$? -le 1 ]" \
+  > "$PIE/pie.tar.gz.tmp") && tar tzf "$PIE/pie.tar.gz.tmp" var/lib/tailscale/tailscaled.state > /dev/null; then
+  mv "$PIE/pie.tar.gz.tmp" "$PIE/pie.tar.gz"
+  "${RESTIC[@]}" backup "$PIE/pie.tar.gz" --host Minion --tag pie
+else
+  echo "Pie's backup failed" >&2
+  rm -f "$PIE/pie.tar.gz.tmp"
+  pie_failed=1
+fi
+
 # Vanhat snapshotit: 7 päivittäistä, 4 viikoittaista, 12 kuukausittaista.
 "${RESTIC[@]}" forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12
 
@@ -53,3 +72,5 @@ fi
 if [ "$(date +%u)" = "7" ]; then
   "${RESTIC[@]}" prune
 fi
+
+exit "$pie_failed"
