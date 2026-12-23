@@ -78,6 +78,7 @@ if profile == "minion"
   brew "rsync" # newer than the one in macOS
   brew "dmno-dev/tap/varlock", trusted: true # gives stacks their secrets from 1Password
   brew "yle-dl" # downloads from Yle Areena
+  brew "yt-dlp" # downloads from YouTube and other sites
   cask "jellyfin" # media server, port 8096
   cask "steam"
   cask "t3-code-cli"
