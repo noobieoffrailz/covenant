@@ -19,6 +19,7 @@ Give Iivo a short list of what would change, major versions separately. Install 
 
 - **Homebrew**: `brew upgrade <names>`
   - ask before updating OrbStack, it stops the containers
+  - after updating Jellyfin, ask Iivo to put the Spotlight banner back, see "Jellyfin update" in `docs/minion.md`
 - **Pie**: `ssh pie "sh -c 'sudo apt-get -y full-upgrade'"`
   - if it asks about `sshd_config`, keep the installed version
 - **Immich**: see `docs/minion.md`

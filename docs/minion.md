@@ -26,6 +26,15 @@ Mac mini M6, always on, no display. Runs:
 3. change `IMMICH_VERSION` in `.env.schema` and apply it
 4. `cd ~/Stacks/immich; and varlock run -- docker compose up -d`
 
+**Jellyfin update**
+- an update can remove the Spotlight banner from the web page. Put it back in a terminal on Minion's own screen (Screen Sharing), not over SSH:
+  ```fish
+  bash ~/.local/bin/abyss-spotlight.sh
+  ```
+- if it says `Operation not permitted`, allow the terminal in `System Settings → Privacy & Security → App Management` and run it again
+- check: `grep -c data-abyss-spotlight /Applications/Jellyfin.app/Contents/Resources/jellyfin-web/index.html` → `1`, and the banner shows at `https://mov.ile.me`
+- remove it with `--remove`
+
 **Status**
 - `cs` shows the status of Minion and Pie: what doesn't work, updates, disks, backup and undone manual steps
 - it's also saved every hour to `~/.local/state/covenant/status/<Name>.json`
@@ -115,5 +124,6 @@ Minion doesn't have the 1Password app, get the secrets from the MacBook.
 6. **Hardware transcoding**: `Dashboard → Playback → Transcoding`: Apple VideoToolbox, every hardware decoding codec on, hardware encoding on, "Allow encoding in HEVC format" on
 7. **Apple TV**: Infuse → Add Media Server → Jellyfin, address `192.168.1.233`, port `8096`
    - use the IP instead of `mov.ile.me`, so it works even if Pie is down
+8. **Spotlight banner**: see "Jellyfin update" above. The Abyss theme itself is in `Dashboard → Branding → Custom CSS` and comes back with the backup
 
 For folder and file names, see [media.md](media.md)
