@@ -127,3 +127,13 @@ Minion doesn't have the 1Password app, get the secrets from the MacBook.
 8. **Spotlight banner**: see "Jellyfin update" above. The Abyss theme itself is in `Dashboard → Branding → Custom CSS` and comes back with the backup
 
 For folder and file names, see [media.md](media.md)
+
+### Remote control of agents
+
+1. **Claude**: `Settings → Claude Code → Use Remote Control from your phone and other devices → Continue and start new sessions`, Folders: `~/Development/covenant`
+   - "Require trusted devices" is on in the Claude account's settings
+2. **ChatGPT**: `Settings → Connections → Control this Mac or PC`, pair the iPhone with the QR code
+   - on the MacBook: `Settings → Connections → Control other devices`
+3. **Computer Use** and the **Chrome extension** stay off
+4. **Start at login**: both apps have to be open, add them to `System Settings → General → Login Items → Open at Login`
+5. **Local Network**: allow it for Claude when macOS asks on Minion's screen, otherwise agents can't reach Pie (`No route to host`)
