@@ -130,10 +130,13 @@ For folder and file names, see [media.md](media.md)
 
 ### Remote control of agents
 
-1. **Claude**: `Settings → Claude Code → Use Remote Control from your phone and other devices → Continue and start new sessions`, Folders: `~/Development/covenant`
-   - "Require trusted devices" is on in the Claude account's settings
-2. **ChatGPT**: `Settings → Connections → Control this Mac or PC`, pair the iPhone with the QR code
-   - on the MacBook: `Settings → Connections → Control other devices`
-3. **Computer Use** and the **Chrome extension** stay off
-4. **Start at login**: both apps have to be open, add them to `System Settings → General → Login Items → Open at Login`
-5. **Local Network**: allow it for Claude when macOS asks on Minion's screen, otherwise agents can't reach Pie (`No route to host`)
+**T3 Code** is the primary way to control agents remotely.
+
+1. On Minion, run `t3 up`, choose only **T3 Connect**, and sign in. It runs as a background service; keep the T3 Code app closed on Minion.
+2. Add the project on Minion: `t3 project add ~/Development/covenant`
+3. On the MacBook and iPhone, sign in with the same T3 account, choose **Minion** as the machine, and set permissions to **Auto**.
+4. In `Settings → Sharing & access → Minion`, turn on **Require approval for new devices** and **Publish agent activity**.
+5. If T3 reports that it "does not support database migration", update the Homebrew-installed command with `brew upgrade --cask t3-code-cli`. The service updates itself, but the `t3` command comes from Homebrew.
+6. Pie does not need its own T3 setup; manage it from Minion.
+
+**Claude** and **ChatGPT** remain available as backup options.
