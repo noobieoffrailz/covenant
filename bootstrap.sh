@@ -1,12 +1,12 @@
 #!/bin/bash
 # Set up a fresh Mac from this repo.
 #
-#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/noobieoffrailz/covenant/main/bootstrap.sh)" -- <MachineName>
+#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/iledx/covenant/main/bootstrap.sh)" -- <MachineName>
 #
 # Safe to run again; every step skips what is already done.
 set -euo pipefail
 
-REPO_URL="https://github.com/noobieoffrailz/covenant.git"
+REPO_URL="https://github.com/iledx/covenant.git"
 REPO_DIR="$HOME/Development/covenant"
 NAME="${1:-}"
 

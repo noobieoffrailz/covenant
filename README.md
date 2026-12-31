@@ -9,7 +9,7 @@
 > If something fails halfway, just run it again
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/noobieoffrailz/covenant/main/bootstrap.sh)" -- <Name>
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/iledx/covenant/main/bootstrap.sh)" -- <Name>
 ```
 
 The script will:

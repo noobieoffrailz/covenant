@@ -21,7 +21,7 @@ import sys
 MAC = platform.system() == "Darwin"
 HOME = os.path.expanduser("~")
 STATE = os.path.join(HOME, ".local/state/covenant")
-REPO_URL = "https://github.com/noobieoffrailz/covenant.git"
+REPO_URL = "https://github.com/iledx/covenant.git"
 DISK_LIMIT = 90  # percent
 BACKUP_MAX_HOURS = 26
 UPDATES_MAX_HOURS = 12

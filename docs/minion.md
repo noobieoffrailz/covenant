@@ -101,7 +101,7 @@ Minion doesn't have the 1Password app, get the secrets from the MacBook.
 6. **Arcane**: `cd ~/Stacks/arcane; and varlock run -- docker compose up -d`
    - first password: `docker cp arcane:/app/data/initial-admin-password - | tar -xO`, user `arcane`. Change it right away
    - `Images → Registries → Add Registry`, otherwise the update check hits ghcr.io's limit (`toomanyrequests`)
-     - type "Generic (Docker / OCI)", URL `ghcr.io`, user `noobieoffrailz`
+     - type "Generic (Docker / OCI)", URL `ghcr.io`, user `iledx`
      - token is in Arcane's 1Password item. To make a new one, use a **classic** GitHub token with only `read:packages` and no expiry. Fine-grained tokens don't work
 7. **Immich**: `cd ~/Stacks/immich; and varlock run -- docker compose up -d`, or restore it from the backup
 8. **Backup**: the playbook schedules it for 3:00. Run it once and check that the last exit code is 0:
