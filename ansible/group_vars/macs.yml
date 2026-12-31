@@ -14,7 +14,7 @@ nut_client: false
 
 # Directories created in $HOME
 macos_directories:
-  - Development
+  - Development/sandbox
   - Pictures/Screenshots
   - Pictures/Wallpapers
 

@@ -9,7 +9,17 @@ Add these, all named after `hostname -s` (case-sensitive):
 - `tools/fish/config/machines/<Name>.fish`
 - `status/machines/<Name>.json`
 
-`<Name>.yml` and `<Name>.fish` set the same profile. It picks the `Brewfile` sections and the git identity (`tools/git/config/profiles/<profile>.profile`).
+`<Name>.yml` and `<Name>.fish` set the same profile. It picks the `Brewfile` sections.
+
+## Development folders
+
+The playbook creates these in `~/Development/`:
+
+- `projects/`: own projects (Compooter and Minion)
+- `work/`: work projects (Upbook). The only folder where git uses the work identity
+- `sandbox/`: one-off tests, can be deleted at any time
+
+Folders for every Mac are in `macos_directories` in `ansible/group_vars/macs.yml`, folders for one machine in `machine_directories` in its `host_vars`. Taking a folder off the list doesn't delete it.
 
 ## Status checks
 

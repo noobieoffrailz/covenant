@@ -10,6 +10,7 @@ scheduled_agents:
 
 # Created in $HOME, in addition to the folders of machines/Minion/
 machine_directories:
+  - Development/projects
   - Stacks/immich/logs
 
 # Always on. autorestart 0 + autorestartatconnect 1: see "Power test" in docs/minion.md

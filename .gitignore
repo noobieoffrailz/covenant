@@ -6,7 +6,6 @@
 /tools/eza/config/theme.yml
 /tools/fish/config/fish_variables
 /tools/ghostty/config/machine
-/tools/git/config/profiles/machine.profile
 
 # 1Password
 /tools/1Password/config/*

@@ -3,3 +3,7 @@ profile: compooter
 launch_agents:
   - com.awake
   - com.tailscale.up
+
+# Created in $HOME
+machine_directories:
+  - Development/projects

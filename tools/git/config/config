@@ -36,11 +36,9 @@
 [url "git@github.com:"]
     insteadOf = https://github.com/
 
+# Personal identity everywhere, except in the work folder (only on Upbook)
 [include]
-	path = ~/.config/git/profiles/machine.profile
-
-[includeIf "gitdir/i:~/Development/personal/"]
-	path = ~/.config/git/profiles/compooter.profile
+	path = ~/.config/git/profiles/personal.profile
 
 [includeIf "gitdir/i:~/Development/work/"]
-	path = ~/.config/git/profiles/upbook.profile
+	path = ~/.config/git/profiles/work.profile

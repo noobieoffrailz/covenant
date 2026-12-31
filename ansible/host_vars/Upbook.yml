@@ -1,2 +1,6 @@
 profile: upbook
 agent_skills: false
+
+# Created in $HOME
+machine_directories:
+  - Development/work
